@@ -1,0 +1,306 @@
+:: Myopia Settings [widget]
+<<widget "myopiaSettings">>
+	<<set _en to ($myopiaLang is "en")>>
+	<div class="settingsGrid">
+		<div class="settingsHeader options"><span class="gold">Myopia 近视</span></div>
+		<div class="settingsToggleItem">
+			<label>语言 / Language: <span class="gold"><<if _en>>English<<else>>中文<</if>></span></label>
+		</div>
+	</div>
+	<div class="settingsGrid">
+		<div class="settingsToggleItem">
+			<<button "中文">><<set $myopiaLang to "zh">><<replace #customOverlayContent>><<myopiaSettings>><</replace>><</button>>
+			&nbsp;
+			<<button "English">><<set $myopiaLang to "en">><<replace #customOverlayContent>><<myopiaSettings>><</replace>><</button>>
+		</div>
+	</div>
+	<p><small>切换之后，模组的文本会在下一次显示时更新。<br>After switching, the mod's text updates the next time it is shown.</small></p>
+<</widget>>
+
+:: Myopia Eye Clinic
+<<set $outside to 0>><<set $location to "hospital">><<effects>>
+<<npc Harper>><<set $NPCList[0].intro to 1>>
+<<if $myopia is undefined>><<set $myopia to 0>><<set $myopiaStudy to 0>><<set $myopiaExamined to -1>><</if>>
+<<set _deg to Math.clamp($myopia, 0, 1000)>>
+<<set _units to Math.ceil(_deg / 50)>>
+<<set _cost to 5000 + _units * 3000>>
+
+<<if $myopiaLang is "en">>
+The eye clinic is at the end of the corridor. The door is half open, and the smell of disinfectant and old paper drifts out. <<He>> looks up from a chart and gestures for you to sit.
+<br><br>
+
+<<if _deg lt 1>>
+	<<He>> has you read the eye chart, then a few lines of small print on the wall. You read to the bottom without pausing. <<He>> turns the lamp up and makes a note. "Your eyes are healthy," <<he>> says. "Don't read in the dark for too long."
+<<elseif _deg lt 50>>
+	<<He>> has you read the eye chart and tries a few lenses. You hesitate over the last line. <<He>> puts the lenses down and makes a note. "Your sight has only slipped a little," <<he>> says. "Not bad enough for surgery. Get some rest."
+<<else>>
+	<<He>> has you read the eye chart and tries a few lenses. They click as they turn inside the machine. You squint, and the letters only just settle into lines. <<He>> puts the lenses down and looks at you.
+	<br><br>
+	"Laser surgery can correct short sight," <<he>> says. It costs <span class="gold"><<printmoney _cost>></span> and takes about an hour. The worse your eyes, the more there is to correct."
+	<br><br>
+	<<icon "clothes/glasses.png">><<link [[Undergo laser surgery|Myopia Eye Surgery]]>><<set $myopiaPhase to 0>><</link>>
+	<br>
+	<span class="blue">The surgery takes an hour and resets your prescription to zero.</span>
+<</if>>
+
+<br><br>
+
+<br><br>
+<<icon "contacts.png">><<link [[Get your eyes tested (£5)|Myopia Eye Exam]]>><</link>>
+<br>
+
+"If you don't want to wear frames, the hospital pharmacy sells contact lenses." <<He>> slides a prescription across the desk to you.
+<br><br>
+<<if $makeup isnot undefined and $makeup.eyelenses isnot undefined and ($makeup.eyelenses.left isnot 0 or $makeup.eyelenses.right isnot 0)>>
+	<span class="blue">You are wearing contact lenses.</span>
+<<else>>
+	<span class="blue">You are not wearing contact lenses.</span>
+<</if>>
+
+<br><br>
+<<getouticon>><<link [[Return to the hospital foyer|Hospital Foyer]]>><</link>>
+<br>
+<<else>>
+眼科诊室在走廊尽头。门半开着，里面飘出消毒水和旧纸张的气味。<<He>>从病历上抬起头，示意你坐下。
+<br><br>
+
+<<if _deg lt 1>>
+	<<He>>让你看视力表，又指着墙上的几行小字。你一路念到最下面，没有停顿。<<He>>把灯调亮了些，在病历上写了几笔。“你的眼睛很健康。”<<he>>说，“别在暗处看太久书。”
+<<elseif _deg lt 50>>
+	<<He>>让你看视力表，又换了几片镜片。最后一行你念得有些迟疑。<<He>>放下手里的东西，在病历上写了几笔。“视力只是略有下降。”<<he>>说，“还不用动手术，注意休息。”
+<<else>>
+	<<He>>让你看视力表，又换了几片镜片。镜片在仪器里轻轻翻转，发出细小的咔哒声。你眯起眼睛，那些字母才勉强连成行。<<He>>放下手里的东西，看着你。
+	<br><br>
+	“激光手术可以矫正近视。”<<he>>说，“费用是 <span class="gold"><<printmoney _cost>></span>，大约需要一个小时。度数越深，要处理的范围就越大。”
+	<br><br>
+	<<icon "clothes/glasses.png">><<link [[接受近视手术|Myopia Eye Surgery]]>><<set $myopiaPhase to 0>><</link>>
+	<br>
+	<span class="blue">手术会花掉一个小时，并让度数归零。</span>
+<</if>>
+
+<br><br>
+
+<br><br>
+<<icon "contacts.png">><<link [[验光（£5）|Myopia Eye Exam]]>><</link>>
+<br>
+
+“不想戴框架眼镜的话，医院药房有隐形眼镜卖。”<<He>>把处方推到你面前。
+<br><br>
+<<if $makeup isnot undefined and $makeup.eyelenses isnot undefined and ($makeup.eyelenses.left isnot 0 or $makeup.eyelenses.right isnot 0)>>
+	<span class="blue">你正戴着隐形眼镜。</span>
+<<else>>
+	<span class="blue">你现在没有戴隐形眼镜。</span>
+<</if>>
+
+<br><br>
+<<getouticon>><<link [[返回医院大厅|Hospital Foyer]]>><</link>>
+<br>
+<</if>>
+
+:: Myopia Eye Surgery
+<<set $outside to 0>><<set $location to "hospital">><<effects>>
+<<npc Harper>><<set $NPCList[0].intro to 0>>
+<<if $myopia is undefined>><<set $myopia to 0>><<set $myopiaStudy to 0>><<set $myopiaExamined to -1>><</if>>
+<<set _deg to Math.clamp($myopia, 0, 1000)>>
+<<set _cost to 5000 + Math.ceil(_deg / 50) * 3000>>
+
+<<if $myopiaPhase is 1>>
+	<<if $myopiaLang is "en">>
+	The laser sweeps across your retina. You see only a blur of red, hear the soft hum of the machine, and catch a faint smell of something burning. Your eyes ache, and you can do nothing but stare at that point of red. You don't know how long it takes before <<he>> pats your shoulder.
+	<br><br>
+	"There." <<He>> hands you a mirror and helps you sit up. You blink, and the world comes back into focus. The small print on the far wall, the cracks in the window frame, all of it returns piece by piece.
+	<br><br>
+	<span class="green">Your prescription is back to zero.</span>
+	<br><br>
+	<<getouticon>><<link [[Leave the clinic|Myopia Eye Clinic]]>><</link>>
+	<br>
+	<<else>>
+	激光在你的视网膜上扫过。你只看见一片模糊的红光，听见机器轻微的嗡鸣，闻到一丝若有若无的焦味。眼眶又酸又胀，你只能盯着那一点红光。不知道过了多久，<<he>>拍了拍你的肩膀。
+	<br><br>
+	“好了。”<<he>>递给你一面镜子，又扶你坐起来。你眨了眨眼，世界重新变得清晰。远处墙上的小字、窗框上的裂纹，都一点点回到视野里。
+	<br><br>
+	<span class="green">你的近视度数已经归零。</span>
+	<br><br>
+	<<getouticon>><<link [[离开诊室|Myopia Eye Clinic]]>><</link>>
+	<br>
+	<</if>>
+<<elseif $myopiaPhase is 2>>
+	<<if $myopiaLang is "en">>
+	You check your pockets. Not enough. <<He>> looks at you, closes the chart, and politely suggests you come back another day.
+	<br><br>
+	<<getouticon>><<link [[Leave the clinic|Myopia Eye Clinic]]>><</link>>
+	<br>
+	<<else>>
+	你摸了摸口袋，钱不够。<<He>>看了看你，把病历合上，委婉地建议你改日再来。
+	<br><br>
+	<<getouticon>><<link [[离开诊室|Myopia Eye Clinic]]>><</link>>
+	<br>
+	<</if>>
+<<else>>
+	<<if $myopiaLang is "en">>
+	<<He>> has you lean back and puts a few drops in your eyes. The world blurs, and <<his>> face becomes a white outline. <<He>> adjusts the machine and has you rest your chin on the support.
+	<br><br>
+	"It won't take long," <<he>> says. "Keep your eyes on the red dot and don't blink. Tell me if it hurts, but don't move."
+	<br><br>
+	It costs <span class="gold"><<printmoney _cost>></span> and takes about an hour.
+	<br><br>
+	<<else>>
+	<<He>>让你靠在椅背上，往你的眼睛里滴了几滴散瞳药水。世界慢慢变得模糊，连<<his>>脸都只剩一个白色的轮廓。<<He>>调整了一下仪器的位置，又让你把下巴抵在托架上。
+	<br><br>
+	“手术很快。”<<he>>说，“盯着上面的红点，不要眨眼。要是觉得疼就告诉我，但别乱动。”
+	<br><br>
+	费用是 <span class="gold"><<printmoney _cost>></span>，大约需要一个小时。
+	<br><br>
+	<</if>>
+	<<if $money gte _cost>>
+		<<set _chair to ($myopiaLang is "en" ? "Lie on the chair (1:00)" : "躺上手术椅（1:00）")>>
+		<<link _chair "Myopia Eye Surgery">>
+			<<set _pay to 5000 + Math.ceil(Math.clamp($myopia, 0, 1000) / 50) * 3000>>
+			<<if $money gte _pay>>
+				<<set _payNeg to 0 - _pay>>
+				<<money _payNeg "myopiaSurgery">>
+				<<pass 1 hour>>
+				<<set $myopia to 0>><<set $myopiaStudy to 0>><<set $myopiaExamined to 0>>
+				<<set $myopiaSurgeryCount to (($myopiaSurgeryCount || 0) + 1)>>
+				<<set $myopiaPhase to 1>>
+			<<else>>
+				<<set $myopiaPhase to 2>>
+			<</if>>
+		<</link>>
+		<br>
+	<<else>>
+		<<if $myopiaLang is "en">><span class="red">You cannot afford the surgery.</span><<else>><span class="red">你付不起手术费。</span><</if>>
+		<br><br>
+		<<if $myopiaLang is "en">><<getouticon>><<link [[Leave the clinic|Myopia Eye Clinic]]>><</link>><<else>><<getouticon>><<link [[离开诊室|Myopia Eye Clinic]]>><</link>><</if>>
+		<br>
+	<</if>>
+<</if>>
+
+:: Myopia Fall [exitCheckBypass]
+<<if $myopiaLang is "en">>
+<<if $myopiaFallReason is "outdated">>
+Your foot catches on nothing. The pavement blurs, and you go down hard.<<gpain>><<pain 4>><br><br>
+You push yourself up. What you are wearing is the right prescription, just not for the eyes you have now. You should have it checked again.
+<br><br>
+<<link "Get up">><<run SugarCube.Engine.play(State.variables.myopiaFallReturn || "Nightingale Street")>><</link>>
+<br>
+<<else>>
+You catch your foot and go down hard. Pain flares through your palms and knees.<<gpain>><<pain 4>><br><br>
+For a moment the street refuses to come into focus, and you cannot tell whether it is the fall or your eyes.
+<br><br>
+You push yourself up, dust off your clothes, and look around to see who noticed.
+<br><br>
+<<link "Get up">><<run SugarCube.Engine.play(State.variables.myopiaFallReturn || "Nightingale Street")>><</link>>
+<br>
+<</if>>
+<<else>>
+<<if $myopiaFallReason is "outdated">>
+你毫无预兆地绊了一下，视线忽然发虚，整个人重重摔在地上。<<gpain>><<pain 4>><br><br>
+你撑起身子。你戴的矫正还是上次验光时的度数，早就跟不上现在的眼睛了，得找时间重新验光。
+<br><br>
+<<link "站起来">><<run SugarCube.Engine.play(State.variables.myopiaFallReturn || "Nightingale Street")>><</link>>
+<br>
+<<else>>
+你脚下一绊，重重地摔在地上。掌心与膝盖一阵钻心的疼。<<gpain>><<pain 4>><br><br>
+眼前的东西有一瞬间聚不成形，你分不清是摔的缘故，还是眼睛的缘故。
+<br><br>
+你撑起身子，拍掉衣服上的灰，左右看看有没有人注意到。
+<br><br>
+<<link "站起来">><<run SugarCube.Engine.play(State.variables.myopiaFallReturn || "Nightingale Street")>><</link>>
+<br>
+<</if>>
+<</if>>
+
+:: Myopia Eye Exam
+<<set $outside to 0>><<set $location to "hospital">><<effects>>
+<<set _cost to ($myopiaExamCost || 500)>>
+<<set _unit to ($myopiaRoundUnit || 50)>><<set _exam to Math.ceil(Math.clamp($myopia, 0, 1000) / _unit) * _unit>>
+<<if $money gte _cost>>
+	<<set _payNeg to 0 - _cost>>
+	<<money _payNeg "myopiaExam">>
+	<<set $myopiaExamined to _exam>>
+	<<if $myopiaLang is "en">>
+	The optician sits you down and has you read the chart through a series of lenses. It takes a few minutes, and leaves you blinking at the wall.
+	<br><br>
+	<<if _exam lt 1>>
+		"You've got good eyes," the optician says. "Nothing to correct."
+	<<else>>
+		"Your prescription is <span class="gold"><<print _exam>></span> degrees," the optician says, writing it down.
+	<</if>>
+	<br><br>
+	You can check the result in your journal.
+	<br><br>
+	<<getouticon>><<link [[Back to the clinic|Myopia Eye Clinic]]>><</link>>
+	<br>
+	<<else>>
+	验光师让你坐下，换过几副镜片，让你看视力表，又让你盯着墙上的小字。几分钟过去，你眨着眼，还没完全适应。
+	<br><br>
+	<<if _exam lt 1>>
+		“你的眼睛很好。”验光师说，“不需要矫正。”
+	<<else>>
+		“你的近视有 <span class="gold"><<print _exam>></span> 度。”验光师说着，把数字记了下来。
+	<</if>>
+	<br><br>
+	结果可以在日志里查看。
+	<br><br>
+	<<getouticon>><<link [[回到诊室|Myopia Eye Clinic]]>><</link>>
+	<br>
+	<</if>>
+<<else>>
+	<<if $myopiaLang is "en">>
+	You do not have enough money for an eye test.
+	<br><br>
+	<<getouticon>><<link [[Back to the clinic|Myopia Eye Clinic]]>><</link>>
+	<br>
+	<<else>>
+	你付不起验光的钱。
+	<br><br>
+	<<getouticon>><<link [[回到诊室|Myopia Eye Clinic]]>><</link>>
+	<br>
+	<</if>>
+<</if>>
+
+:: Myopia Debug Fight [exitCheckBypass]
+<<if $myopiaDebugFightStart isnot 1>>
+	<<set $myopiaDebugFightStart to 1>>
+	<<generate1>><<person1>><<maninit>>
+	<<set $enemyanger to 60>>
+<</if>>
+<<effects>><<effectsman>><<man>><<stateman>>
+<br><br>
+<<actionsman>>
+<span id="next"><<if $enemyhealth lte 0 or $enemyarousal gte $enemyarousalmax>><<if $myopiaLang is "en">><<link [[End debug fight|Myopia Debug Fight End]]>><</link>><<else>><<link [[结束调试战斗|Myopia Debug Fight End]]>><</link>><</if>><<else>><<link [[Next|Myopia Debug Fight]]>><</link>><</if>></span><<nexttext>>
+
+:: Myopia Debug Fight End [exitCheckBypass]
+<<endcombat>>
+<<set $myopiaDebugFightStart to 0>>
+<<set $myopiaCombatLine to 0>>
+<<set $myopiaGlassesSpeech to 0>>
+<<if $myopiaLang is "en">>
+Debug fight over. Turn counters reset.
+<br><br>
+<<link [[Back to the street|Nightingale Street]]>><</link>>
+<<else>>
+战斗结束，回合计数已重置。
+<br><br>
+<<link [[返回街道|Nightingale Street]]>><</link>>
+<</if>>
+<br>
+
+:: Myopia Mock [exitCheckBypass]
+<<generate1>><<person1>>
+<<if $myopiaLang is "en">>
+A <<person>> passes, glances at your glasses and snorts. "Been reading in the dark, have we?" <<he>> says.
+<br><br>
+You let <<him>> walk on. It is not worth answering.<<gstress>><<stress 6>>
+<br><br>
+<<link "Keep walking">><<run SugarCube.Engine.play(State.variables.myopiaMockReturn || "Nightingale Street")>><</link>>
+<br>
+<<else>>
+一个<<person>>从你身边走过，扫了一眼你的眼镜，嗤笑了一声。“书读傻了吧。”<<he>>说。
+<br><br>
+你让<<he>>走远了。懒得和这种人计较。<<gstress>><<stress 6>>
+<br><br>
+<<link "继续走">><<run SugarCube.Engine.play(State.variables.myopiaMockReturn || "Nightingale Street")>><</link>>
+<br>
+<</if>>

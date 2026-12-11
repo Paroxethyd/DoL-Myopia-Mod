@@ -1,0 +1,32 @@
+{
+  "name": "Myopia 近视",
+  "version": "1.6.0",
+  "tweeFileList": [
+    "game/myopia/myopia.twee",
+    "game/myopia/settings.twee"
+  ],
+  "scriptFileList": [
+    "modules/js/myopia.js"
+  ],
+  "styleFileList": [
+    "modules/css/myopia.css"
+  ],
+  "imgFileList": [],
+  "additionFile": [],
+  "addonPlugin": [
+    {
+      "modName": "TweeReplacer",
+      "addonName": "TweeReplacerAddon",
+      "modVersion": "^1.2.0",
+      "params": [
+        {
+          "passage": "Widgets Speech",
+          "findString": "<<if $encounterDialogue>>",
+          "replace": "<<if $myopiaGlassesSpeech is 1>>\n\t<<set $myopiaGlassesSpeech to 0>><<set $myopiaCombatLine to 1>>\n\t<<if $myopiaLang is \"en\">>\n\t\t<<He>> glances at your glasses. <<if $enemyanger gte 20>><<print either(\"\\\"Four eyes. Without those glasses you couldn't even tell where I am.\\\"\", \"\\\"Cracked glasses don't make you a scholar.\\\"\", \"\\\"I'll be stamping on those in a minute.\\\"\", \"\\\"Can you even see my fist?\\\"\")>><<else>><<print either(\"\\\"You look cute in glasses.\\\"\", \"\\\"Don't take them off. They suit you.\\\"\")>><</if>>\n\t<<else>>\n\t\t<<He>>瞥了一眼你的眼镜。<<if $enemyanger gte 20>><<print either(\"“四眼仔，没了眼镜你连我在哪都看不清吧。”\", \"“戴副破眼镜装什么读书人。”\", \"“等会儿就把你这副眼镜踩碎。”\", \"“你看得清我的拳头吗？”\")>><<else>><<print either(\"“你戴眼镜的样子倒挺可爱。”\", \"“别摘，这样挺好看。”\")>><</if>>\n\t<</if>>\n<<elseif $encounterDialogue>>",
+          "all": false,
+          "debug": true
+        }
+      ]
+    }
+  ]
+}

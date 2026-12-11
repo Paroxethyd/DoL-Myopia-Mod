@@ -1,0 +1,97 @@
+:: Myopia Settings [widget]
+<<widget "myopiaSettings">>
+	<<set _en to ($myopiaLang is "en")>>
+	<<set _title to (_en ? "Myopia" : "近视")>>
+	<<set _clinic to (_en ? "Clinic" : "诊所")>>
+	<<set _surgery to (_en ? "Surgery" : "手术")>>
+	<<set _courtyard to (_en ? "Courtyard" : "中庭")>>
+	<<set _asylum to (_en ? "Asylum" : "收容所")>>
+	<<set _sydney to (_en ? "Sydney" : "Sydney 配镜")>>
+	<<set _journal to (_en ? "Journal" : "日志")>>
+	<<set _traits to (_en ? "Traits" : "特质")>>
+	<<set _stats to (_en ? "Statistics" : "统计")>>
+	<<set _fall to (_en ? "Fall" : "摔倒")>>
+	<<set _mock to (_en ? "Street" : "路人")>>
+	<<set _combat to (_en ? "Combat" : "战斗")>>
+	<div class="settingsGrid">
+		<div class="settingsHeader options"><span class="gold"><<print _title>></span></div>
+		<div class="settingsToggleItem">
+			<label><<if _en>>Language: <<else>>语言：<</if>><span class="gold"><<if _en>>English<<else>>中文<</if>></span></label>
+		</div>
+	</div>
+	<div class="settingsGrid">
+		<div class="settingsToggleItem">
+			<<button "中文">><<set $myopiaLang to "zh">><<replace #customOverlayContent>><<myopiaSettings>><</replace>><</button>>
+			&nbsp;
+			<<button "English">><<set $myopiaLang to "en">><<replace #customOverlayContent>><<myopiaSettings>><</replace>><</button>>
+		</div>
+	</div>
+	<<if $debug is 1>>
+		<div class="settingsGrid">
+			<div class="settingsHeader options"><span class="gold"><<if _en>>Debug<<else>>调试<</if>></span></div>
+			<div class="settingsToggleItem">
+				<<if _en>>Prescription<<else>>度数<</if>>: <span class="gold"><<print Math.ceil($myopia || 0)>></span>
+			</div>
+		</div>
+		<div class="settingsGrid">
+			<div class="settingsToggleItem">
+				<<button "0°">><<run window.myopiaMod.debugDegree(0)>><</button>>
+				<<button "150°">><<run window.myopiaMod.debugDegree(150)>><</button>>
+				<<button "500°">><<run window.myopiaMod.debugDegree(500)>><</button>>
+				<<button "1000°">><<run window.myopiaMod.debugDegree(1000)>><</button>>
+			</div>
+		</div>
+		<div class="settingsGrid">
+			<div class="settingsToggleItem">
+				<<button _clinic>><<run window.myopiaMod.debugGo("Myopia Eye Clinic")>><</button>>
+				<<button _surgery>><<run window.myopiaMod.debugSurgery()>><</button>>
+				<<button _courtyard>><<run window.myopiaMod.debugCourtyard()>><</button>>
+				<<button _asylum>><<run window.myopiaMod.debugAsylum()>><</button>>
+				<<button _sydney>><<run window.myopiaMod.debugSydney()>><</button>>
+			</div>
+		</div>
+		<div class="settingsGrid">
+			<div class="settingsToggleItem">
+				<<button _journal>><<run window.myopiaMod.debugOverlay("journal")>><</button>>
+				<<button _traits>><<run window.myopiaMod.debugOverlay("traits")>><</button>>
+				<<button _stats>><<run window.myopiaMod.debugOverlay("statistics")>><</button>>
+				<<button _fall>><<run window.myopiaMod.debugFall()>><</button>>
+				<<button _mock>><<run window.myopiaMod.debugMock()>><</button>>
+				<<button _combat>><<run window.myopiaMod.debugCombat()>><</button>>
+			</div>
+		</div>
+	<</if>>
+	<p><small><<if _en>>Changes apply to the mod's text the next time it is shown.<<else>>切换之后，模组的文本会在下一次显示时更新。<</if>></small></p>
+<</widget>>
+
+<<widget "myopiaStatistics">>
+	<<if $myopiaExamined is undefined or $myopiaExamined < 0>>
+		<<set _examined to -1>>
+	<<else>>
+		<<set _examined to Math.ceil($myopiaExamined / ($myopiaRoundUnit || 50)) * ($myopiaRoundUnit || 50)>>
+	<</if>>
+	<<foldout false "_myopiaFoldout">>
+		<span class="gold">Myopia</span>
+		<<if $myopiaLang is "en">>
+			<<if _examined < 0>>Prescription: never tested
+			<<else>>Prescription: <<print _examined>> degrees (last test)<</if>>
+			<br>
+			Time spent studying: <<print (($myopiaStudy || 0) / 60).toFixed(1)>> hours
+			<br>
+			Falls: <<print $myopiaFalls || 0>>
+			<br>
+			Eye surgeries: <<print $myopiaSurgeryCount || 0>>
+			<br>
+		<<else>>
+			<<if _examined < 0>>近视度数：从未验光
+			<<else>>近视度数：<<print _examined>> 度（上次验光）<</if>>
+			<br>
+			累计学习：<<print (($myopiaStudy || 0) / 60).toFixed(1)>> 小时
+			<br>
+			摔倒次数：<<print $myopiaFalls || 0>>
+			<br>
+			眼科手术：<<print $myopiaSurgeryCount || 0>> 次
+			<br>
+		<</if>>
+	<</foldout>>
+<</widget>>
