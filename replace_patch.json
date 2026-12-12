@@ -1,29 +1,54 @@
 {
-  "twee": [
-    {
-      "passageName": "Widgets Speech",
-      "from": "<<if $encounterDialogue>>",
-      "to": "<<if $myopiaGlassesSpeech is 1>>\n\t<<set $myopiaGlassesSpeech to 0>><<set $myopiaCombatLine to 1>>\n\t<<if $myopiaLang is \"en\">>\n\t\t<<He>> glances at your glasses. <<if $enemyanger gte 20>><<print either(\"\\\"Four eyes. Without those glasses you couldn't even tell where I am.\\\"\", \"\\\"Cracked glasses don't make you a scholar.\\\"\", \"\\\"I'll be stamping on those in a minute.\\\"\", \"\\\"Can you even see my fist?\\\"\")>><<else>><<print either(\"\\\"You look cute in glasses.\\\"\", \"\\\"Don't take them off. They suit you.\\\"\")>><</if>>\n\t<<else>>\n\t\t<<He>>瞥了一眼你的眼镜。<<if $enemyanger gte 20>><<print either(\"“四眼仔，没了眼镜你连我在哪都看不清吧。”\", \"“戴副破眼镜装什么读书人。”\", \"“等会儿就把你这副眼镜踩碎。”\", \"“你看得清我的拳头吗？”\")>><<else>><<print either(\"“你戴眼镜的样子倒挺可爱。”\", \"“别摘，这样挺好看。”\")>><</if>>\n\t<</if>>\n<<elseif $encounterDialogue>>"
-    },
-    {
-      "passageName": "Cosmetics Store",
-      "from": "<<cosmeticsicon \"sunscreen\">><<link [[Look at sunscreen|Cosmetics Sunscreen]]>><</link>>",
-      "to": "<<cosmeticsicon \"sunscreen\">><<link [[Look at sunscreen|Cosmetics Sunscreen]]>><</link>>\n\t\t<br>\n\t\t<<icon \"hairspray.png\">><<link [[Look at anti-fog spray|Myopia Anti-Fog]]>><</link>>"
-    },
-    {
-      "passageName": "Widgets Mirror",
-      "from": "\t\t\t\t<<checkbox \"$options.tanLines\" false true autocheck>> Enable tanning lines from clothing\n\t\t\t</label>\n\t\t\t<mouse class=\"tooltip-small linkBlue\">(?)<span>Disables the visual aspect of tanning lines. Only for sidebar.</span></mouse>\n\t\t</div>",
-      "to": "\t\t\t\t<<checkbox \"$options.tanLines\" false true autocheck>> Enable tanning lines from clothing\n\t\t\t</label>\n\t\t\t<mouse class=\"tooltip-small linkBlue\">(?)<span>Disables the visual aspect of tanning lines. Only for sidebar.</span></mouse>\n\t\t</div>\n\t\t<div class=\"settingsToggleItem\">\n\t\t\t<span class=\"gold bold\">Glasses:</span>\n\t\t\t<br>\n\t\t\t<span id=\"myopiaSprayDescription\">\n\t\t\t\t<<myopiaSprayDesc>>\n\t\t\t</span>\n\t\t\t<span id=\"myopiaSprayLinks\">\n\t\t\t\t<<myopiaSprayLinks>>\n\t\t\t</span>\n\t\t</div>"
-    },
-    {
-      "passageName": "Widgets Named Npcs",
-      "from": "\t\t<<set $NPCName[_i].love += _val>>",
-      "to": "\t\t<<set _val to myopiaLoveGain(_nam, _val)>>\n\t\t<<set $NPCName[_i].love += _val>>"
-    },
-    {
-      "passageName": "Widgets Attitudes",
-      "from": "\t\t<<loveInterestFunction>>\n\t</div>",
-      "to": "\t\t<<loveInterestFunction>>\n\t\t<div class=\"settingsToggleItem\">\n\t\t\t<span class=\"gold bold\">Glasses:</span>\n\t\t\t<br>\n\t\t\t<<if $myopiaGlassesUnlocked is 1>>\n\t\t\t\t<label><<checkbox \"$myopiaGlassesFetish\" false true autocheck>> <<if $myopiaLang is \"en\">>You like people in glasses. You warm to them faster.<<else>>你喜欢戴眼镜的人，也更容易对他们产生好感。<</if>></label>\n\t\t\t<<else>>\n\t\t\t\t<input type=\"radio\" disabled /> <span class=\"black\"><i><<if $myopiaLang is \"en\">>You haven't given glasses much thought yet.<<else>>你还没有对眼镜产生特别的兴趣。<</if>></i></span>\n\t\t\t<</if>>\n\t\t</div>\n\t</div>"
-    }
-  ]
+	"twee": [
+		{
+			"passageName": "Widgets Speech",
+			"from": "<<if $encounterDialogue>>",
+			"to": "<<if $myopiaGlassesSpeech is 1>>\n\t<<set $myopiaGlassesSpeech to 0>><<set $myopiaCombatLine to 1>>\n\t<<if $myopiaLang is \"en\">>\n\t\t<<He>> glances at your glasses. <<if $enemyanger gte 20>><<print either(\"\\\"Four eyes. Without those glasses you couldn't even tell where I am.\\\"\", \"\\\"Cracked glasses don't make you a scholar.\\\"\", \"\\\"I'll be stamping on those in a minute.\\\"\", \"\\\"Can you even see my fist?\\\"\")>><<else>><<print either(\"\\\"You look cute in glasses.\\\"\", \"\\\"Don't take them off. They suit you.\\\"\")>><</if>>\n\t<<else>>\n\t\t<<He>>瞥了一眼你的眼镜。<<if $enemyanger gte 20>><<print either(\"「四眼仔，没戴眼镜你连我在哪儿都找不到吧。」\", \"「破眼镜也装不成文化人。」\", \"「待会儿我就把你这副眼镜踩碎。」\", \"「你看得见我的拳头吗？」\")>><<else>><<print either(\"「你戴眼镜的样子挺可爱。」\", \"「别摘下来，挺适合你的。」\")>><</if>>\n\t<</if>>\n<<elseif $encounterDialogue>>"
+		},
+		{
+			"passageName": "Cosmetics Store",
+			"from": "<<cosmeticsicon \"sunscreen\">>",
+			"to": "<<icon \"hairspray.png\">><<link [[Look at anti-fog spray|Myopia Anti-Fog]]>><</link>>\n\t\t<br>\n\t\t<<cosmeticsicon \"sunscreen\">>"
+		},
+		{
+			"passageName": "Widgets Mirror",
+			"from": "\t\t<<case \"skin\">>\n\t\t\t<<mirrorSkin>>",
+			"to": "\t\t<<case \"skin\">>\n\t\t\t<<mirrorSkin>>\n\t\t\t<<myopiaMirrorPanel>>"
+		},
+		{
+			"passageName": "Widgets Named Npcs",
+			"from": "\t\t<<set $NPCName[_i].love += _val>>",
+			"to": "\t\t<<set _val to myopiaLoveGain(_nam, _val)>>\n\t\t<<set $NPCName[_i].love += _val>>"
+		},
+		{
+			"passageName": "Widgets Attitudes",
+			"from": "\t\t<<loveInterestFunction>>\n\t</div>",
+			"to": "\t\t<<loveInterestFunction>>\n\t\t<div class=\"settingsToggleItem\">\n\t\t\t<span class=\"gold bold\">Glasses:</span>\n\t\t\t<br>\n\t\t\t<<if $myopiaGlassesUnlocked is 1>>\n\t\t\t\t<label><<checkbox \"$myopiaGlassesFetish\" false true autocheck>> <<if $myopiaLang is \"en\">>You like people in glasses. You warm to them faster.<<else>>你喜欢戴眼镜的人，也更容易对他们产生好感。<</if>></label>\n\t\t\t<<else>>\n\t\t\t\t<input type=\"radio\" disabled /> <span class=\"grey\"><<if $myopiaLang is \"en\">>???<<else>>???<</if>></span>\n\t\t\t<</if>>\n\t\t</div>\n\t</div>"
+		},
+		{
+			"passageName": "Widgets Wardrobe",
+			"from": "\t\t\t<<wardrobeintegrity _wornItem _wardrobe_list>>",
+			"to": "\t\t\t<<wardrobeintegrity _wornItem _wardrobe_list>><<myopiaRxTag _wornItem>>"
+		},
+		{
+			"passageName": "Widgets Wardrobe",
+			"from": "\t\t\t\t<<wardrobeintegrity _item _wardrobe_list>>\n\t\t\t\t<<reveal _item.reveal>>",
+			"to": "\t\t\t\t<<wardrobeintegrity _item _wardrobe_list>><<myopiaRxTag _item>>\n\t\t\t\t<<reveal _item.reveal>>"
+		},
+		{
+			"passageName": "Clothing Shop v2 Widgets",
+			"from": "\t\t<<generalWear _slot _choice_index $colouraction2 $accessorycolouraction2 $patternaction2>>\n\t\t<<updateOwned _slot>>",
+			"to": "\t\t<<generalWear _slot _choice_index $colouraction2 $accessorycolouraction2 $patternaction2>>\n\t\t<<updateOwned _slot>>\n\t\t<<run MyopiaShop.stampPurchase(_slot)>>"
+		},
+		{
+			"passageName": "Clothing Shop v2 Widgets",
+			"from": "\t\t\t<<generalSend $wardrobes.shopReturn _slot _choice_index $colouraction2 $accessorycolouraction2 $patternaction2>>\n\t\t<</for>>",
+			"to": "\t\t\t<<generalSend $wardrobes.shopReturn _slot _choice_index $colouraction2 $accessorycolouraction2 $patternaction2>>\n\t\t<</for>>\n\t\t<<run MyopiaShop.stampPurchase(_slot)>>"
+		},
+		{
+			"passageName": "StoryCaption",
+			"from": "\t\t<<caption_clamp>>",
+			"to": "\t\t<<myopiaSidebarStatus>>\n\t\t<<caption_clamp>>"
+		}
+	]
 }

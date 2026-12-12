@@ -6,7 +6,7 @@
 	<<set _surgery to (_en ? "Surgery" : "手术")>>
 	<<set _courtyard to (_en ? "Courtyard" : "中庭")>>
 	<<set _asylum to (_en ? "Asylum" : "收容所")>>
-	<<set _sydney to (_en ? "Sydney" : "Sydney 配镜")>>
+	<<set _sydney to (_en ? "Sydney" : "悉尼配镜")>>
 	<<set _journal to (_en ? "Journal" : "日志")>>
 	<<set _traits to (_en ? "Traits" : "特质")>>
 	<<set _stats to (_en ? "Statistics" : "统计")>>
@@ -128,6 +128,10 @@
 				</span>
 			</mouse>
 		<</if>>
+		<<if currentFog() gte 1>>
+			<br>
+			<span class="red">Your lenses are <<print Math.round(currentFog())>>% fogged.</span>
+		<</if>>
 	<<else>>
 		你的眼镜
 		<<if MyopiaSpray.isApplied()>>
@@ -149,6 +153,10 @@
 					<</if>>
 				</span>
 			</mouse>
+		<</if>>
+		<<if currentFog() gte 1>>
+			<br>
+			<span class="red">镜片已起雾 <<print Math.round(currentFog())>>%。</span>
 		<</if>>
 	<</if>>
 <</widget>>
@@ -180,5 +188,16 @@
 			<<set MyopiaSpray.autoApply to !MyopiaSpray.autoApply>>
 			<<replace #myopiaSprayLinks>><<myopiaSprayLinks>><</replace>
 		<</link>>
+	<</if>>
+<</widget>>
+
+<<widget "myopiaRxTag">>
+	<<set _tagItem to _args[0]>>
+	<<if _tagItem and _tagItem.type and _tagItem.type.includes("glasses")>>
+		<<if _tagItem.myopiaRx isnot undefined>>
+			<<if $myopiaLang is "en">><span class="gold">(<<print _tagItem.myopiaRx>> degrees)</span><<else>><span class="gold">（<<print _tagItem.myopiaRx>> 度）</span><</if>>
+		<<else>>
+			<<if $myopiaLang is "en">><span class="gold">(Decorative)</span><<else>><span class="gold">（装饰）</span><</if>>
+		<</if>>
 	<</if>>
 <</widget>>

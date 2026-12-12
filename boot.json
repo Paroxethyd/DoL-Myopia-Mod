@@ -1,6 +1,6 @@
 {
   "name": "Myopia 近视",
-  "version": "1.8.0",
+  "version": "1.10.8",
   "tweeFileList": [
     "game/myopia/myopia.twee",
     "game/myopia/settings.twee"

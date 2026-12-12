@@ -25,10 +25,14 @@ The eye clinic is at the end of the corridor. The door is half open, and the sme
 <</if>>
 
 <br><br>
-
-<br><br>
 <<icon "contacts.png">><<link [[Get your eyes tested (£5)|Myopia Eye Exam]]>><</link>>
 <br>
+<<if $myopiaExamined gte 0>>
+	<<icon "clothes/glasses.png">><<link [[Prescription glasses|Myopia Clinic Shop]]>><<run MyopiaShop.prepareV2()>><</link>>
+<<else>>
+	<span class="black"><i>Glasses with your prescription can be ordered here, once your eyes have been tested.</i></span>
+<</if>>
+<br><br>
 
 "If you don't want to wear frames, the hospital pharmacy sells contact lenses." <<He>> slides a prescription across the desk to you.
 <br><br>
@@ -42,7 +46,8 @@ The eye clinic is at the end of the corridor. The door is half open, and the sme
 <<getouticon>><<link [[Return to the hospital foyer|Hospital Foyer]]>><</link>>
 <br>
 <<else>>
-眼科诊室在走廊尽头。门半开着，里面飘出消毒水和旧纸张的气味。<<He>>从病历上抬起头，示意你坐下。
+<<set $NPCList[0].intro to 0>>
+眼科诊室在走廊尽头。门半开着，里面飘出消毒水和旧纸张的气味。哈珀从病历上抬起头，示意你坐下。
 <br><br>
 
 <<if _deg lt 1>>
@@ -60,12 +65,16 @@ The eye clinic is at the end of the corridor. The door is half open, and the sme
 <</if>>
 
 <br><br>
-
-<br><br>
 <<icon "contacts.png">><<link [[验光（£5）|Myopia Eye Exam]]>><</link>>
 <br>
+<<if $myopiaExamined gte 0>>
+	<<icon "clothes/glasses.png">><<link [[处方眼镜|Myopia Clinic Shop]]>><<run MyopiaShop.prepareV2()>><</link>>
+<<else>>
+	<span class="black"><i>要先验光，才能在这里配带度数的眼镜。</i></span>
+<</if>>
+<br><br>
 
-“不想戴框架眼镜的话，医院药房有隐形眼镜卖。”<<He>>把处方推到你面前。
+“不想戴框架眼镜的话，医院药房有隐形眼镜卖。”<<He>>把处方递到你面前。
 <br><br>
 <<if $makeup isnot undefined and $makeup.eyelenses isnot undefined and ($makeup.eyelenses.left isnot 0 or $makeup.eyelenses.right isnot 0)>>
 	<span class="blue">你正戴着隐形眼镜。</span>
@@ -167,7 +176,13 @@ You push yourself up. What you are wearing is the right prescription, just not f
 <br>
 <<elseif $myopiaFallReason is "fogged">>
 Your lenses are fogged over, and the pavement smears into a white blur. You go down hard.<<gpain>><<pain 4>><br><br>
-You push yourself up and wipe the lenses on your sleeve. Some anti-fog spray would help.
+You push yourself up. A film of fog clings to the lenses, and wiping only smears it. Some anti-fog spray would help.
+<br><br>
+<<link "Get up">><<run SugarCube.Engine.play(State.variables.myopiaFallReturn || "Nightingale Street")>><</link>>
+<br>
+<<elseif $myopiaFallReason is "decorative">>
+Your glasses are only for show, and the pavement blurs in front of you. You go down hard.<<gpain>><<pain 4>><br><br>
+You push yourself up. Decorative frames will not correct anything.
 <br><br>
 <<link "Get up">><<run SugarCube.Engine.play(State.variables.myopiaFallReturn || "Nightingale Street")>><</link>>
 <br>
@@ -195,7 +210,13 @@ You push yourself up, dust off your clothes, and look around to see who noticed.
 <br>
 <<elseif $myopiaFallReason is "fogged">>
 镜片上蒙着一层白雾，脚下的路只剩一团模糊的白。你重重摔在地上。<<gpain>><<pain 4>><br><br>
-你爬起来，用袖子擦了擦镜片。要是有防雾喷雾就好了。
+你爬起来。镜片上蒙着一层雾，越擦越花。要是有防雾喷雾就好了。
+<br><br>
+<<link "站起来">><<run SugarCube.Engine.play(State.variables.myopiaFallReturn || "Nightingale Street")>><</link>>
+<br>
+<<elseif $myopiaFallReason is "decorative">>
+你戴的只是一副装饰眼镜，路面在眼前糊成一片。你重重摔在地上。<<gpain>><<pain 4>><br><br>
+你撑着站起来。装饰眼镜矫正不了任何东西。
 <br><br>
 <<link "站起来">><<run SugarCube.Engine.play(State.variables.myopiaFallReturn || "Nightingale Street")>><</link>>
 <br>
@@ -430,3 +451,100 @@ Each bottle costs <<printmoney _spray.price>> and has <<print _spray.uses>> uses
 <br><br>
 <<link [[回去|Cosmetics Store]]>><</link>>
 <</if>>
+
+:: Myopia Clinic Shop [exitCheckBypass]
+<<set $shopName to "optician">>
+<<set $outside to 0>><<set $location to "hospital">><<effects>>
+<<unset $tempDisable>>
+<<set $wardrobes.shopReturn to "wardrobe">>
+<div id="clothingShop-div" class="main-shop-div">
+	<<if $stress gte $stressmax>>
+		<<passoutshop "shop">>
+	<<else>>
+		<<opticianShop-main>>
+	<</if>>
+</div>
+
+:: Myopia Clinic Shop Widgets [widget]
+
+<<widget "opticianShop-main">>
+	<<if !$tryOn or !$tryOn.ownedStored>><<tryOnReset>><</if>>
+	<<set $shopName to "optician">>
+	<<set $outside to 0>><<set $location to "hospital">><<effects>>
+	<<unset $clothes_choice>>
+	<<unset $shopListStartCount>>
+	<<set $shopPage to 0>>
+
+	<<if $myopiaExamined is undefined or $myopiaExamined lt 0>>
+		<<if $myopiaLang is "en">>
+			The optician taps the sign above the counter. "No prescription, no lenses. Get your eyes tested first."
+		<<else>>
+			验光师敲了敲柜台上方的牌子。“没有处方，我不能给你配镜片。先去验光。”
+		<</if>>
+		<br><br>
+		<<getouticon>><<link [[Back to the clinic|Myopia Eye Clinic]]>><</link>>
+		<br>
+	<<else>>
+		<<if $myopiaLang is "en">>
+			A rack of frames stands beside the counter. The optician sorts through a drawer of lenses.
+			<br><br>
+			Frames cost <<print MyopiaShop.priceText(MyopiaShop.frameCost())>>. The lenses are cut to your prescription.
+			<br><br>
+			Your prescription is <span class="gold"><<print MyopiaShop.examinedText()>></span>.
+		<<else>>
+			柜台旁立着一排镜框。验光师拉开抽屉，挑出几片镜片。
+			<br><br>
+			镜框 <<print MyopiaShop.priceText(MyopiaShop.frameCost())>>，镜片按你的度数现磨。
+			<br><br>
+			你的处方是 <span class="gold"><<print MyopiaShop.examinedText()>></span>。
+		<</if>>
+		<br><br>
+		<<if MyopiaShop.canRelens()>>
+			<<set _lens to MyopiaShop.lensCostFor()>>
+			<<icon "clothes/glasses.png">>
+			<<if $money gte _lens>>
+				<<if $myopiaLang is "en">>
+					<<link `"Re-glaze your current pair (" + MyopiaShop.priceText(_lens) + ")"`>><<run MyopiaShop.relens()>><<replace "#clothingShop-div">><<opticianShop-main>><</replace>><</link>>
+				<<else>>
+					<<link `"给现在这副换镜片（" + MyopiaShop.priceText(_lens) + "）"`>><<run MyopiaShop.relens()>><<replace "#clothingShop-div">><<opticianShop-main>><</replace>><</link>>
+				<</if>>
+			<<else>>
+				<span class="grey"><<if $myopiaLang is "en">>Re-glaze your current pair (<<print MyopiaShop.priceText(_lens)>>)<<else>>给现在这副换镜片（<<print MyopiaShop.priceText(_lens)>>）<</if>></span>
+			<</if>>
+			<br><br>
+		<</if>>
+		<<clothingcategoryicon "face">>
+		<<if $myopiaLang is "en">>
+			<<link "View glasses">><<replace "#clothingShop-div">><<AllShop>><</replace>><</link>>
+		<<else>>
+			<<link "看看镜框">><<replace "#clothingShop-div">><<AllShop>><</replace>><</link>>
+		<</if>>
+		<br><br>
+		<<getouticon>>
+		<<if $myopiaLang is "en">>
+			<<link [[Back to the clinic|Myopia Eye Clinic]]>><<run MyopiaShop.restoreV2()>><<set $tryOn.autoReset to true>><</link>>
+		<<else>>
+			<<link [[回到诊室|Myopia Eye Clinic]]>><<run MyopiaShop.restoreV2()>><<set $tryOn.autoReset to true>><</link>>
+		<</if>>
+		<br>
+	<</if>>
+<</widget>>
+
+:: Myopia UI Widgets [widget]
+
+<<widget "myopiaSidebarStatus">>
+	<<print myopiaSidebarHtml()>>
+<</widget>>
+
+<<widget "myopiaMirrorPanel">>
+	<<if $myopia gte 100>>
+		<div class="settingsGrid">
+			<div class="settingsHeader"><<if $myopiaLang is "en">>Glasses<<else>>眼镜<</if>></div>
+			<div class="settingsToggleItem">
+				<span id="myopiaSprayDescription"><<myopiaSprayDesc>></span>
+				<span id="myopiaSprayLinks"><<myopiaSprayLinks>></span>
+			</div>
+		</div>
+		<br>
+	<</if>>
+<</widget>>
