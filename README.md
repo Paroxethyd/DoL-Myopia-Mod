@@ -2,7 +2,7 @@
 
 A myopia system for Degrees of Lewdity 0.5.12.x. Studying, lessons and arcade time gradually worsen the player's eyesight; a high prescription grants the Myopic trait, which requires glasses or contact lenses to avoid slower studying and frequent falls.
 
-What it adds: a prescription that grows with study time and the Myopic trait, a hospital eye clinic with eye tests and laser surgery, degree-based falls and the scenes around them, glasses-related lines on the street and in combat, Chinese and English text with a settings tab, and debug shortcuts.
+What it adds: a prescription that grows with study time and the Myopic trait, a hospital eye clinic with eye tests and laser surgery, degree-based falls and the scenes around them, fogging lenses with an anti-fog spray, a glasses fetish, glasses-related lines in town, school and combat, Chinese and English text with a settings tab, and debug shortcuts.
 
 ## Language
 
@@ -27,23 +27,23 @@ Sydney's glasses-fitting scene gains an extra line for a Myopic player.
 
 ## Fog and anti-fog spray
 
-Frame glasses fog up below freezing. An unprotected pair has an hourly chance to fog over in cold weather, and a fogged player can fall even while corrected; the scene suggests anti-fog spray. The spray is sold at the cosmetics shop in the shopping centre: £6 a bottle, ten uses, two hours per use. It is applied from the mirror like sunscreen, can be set to apply automatically, and only works while wearing glasses.
+Frame glasses fog up below freezing. An unprotected pair has an hourly chance to fog over in cold weather, and a fogged player can fall even while corrected; the scene suggests anti-fog spray. The spray is sold at the cosmetics shop in the shopping centre: £8 a bottle, twenty uses, two hours per use. It is applied from the mirror like sunscreen, can be set to apply automatically once the temperature drops below freezing, and only works while wearing glasses.
 
 ## Glasses fetish
 
-Wearing framed glasses for a hundred hours while gaining a named NPC's affection ten times in glasses unlocks an option under Attitudes. Turning it on grants the Glasses Fetishist trait: affection with people in glasses rises slightly faster. The trait text does not mention the exact rate.
+After wearing framed glasses for a hundred hours and gaining a glasses-wearing NPC's affection ten times, an option appears under Attitudes. Turning it on grants the Glasses Fetishist trait: affection with people in glasses rises slightly faster. The trait text does not mention the exact rate.
 
 ## Falls
 
 Falls are checked only while awake and in ordinary locations: town streets, the park, forest, beach, plains, school, home, prison and the asylum. Underwater and scripted sequences do not trigger them, and only the Myopic trait can cause a vision-related fall. A fall opens a separate scene and returns the player where they were going afterwards. The courtyard fall happens after the glasses are crushed and the player leaves the event, not while it is still going on. Pain is fixed, matching the vanilla trip's `<<pain 4>>`, and uses the vanilla red marker. The hourly chance is `0.30 × (degrees / 1000)²`, doubled while uncorrected.
 
-Wearing any face item tagged `glasses` or contact lenses prevents falls. The lenses can stop matching, though: if the live prescription exceeds the last eye test by 150 degrees or more, the player falls even with correction, and the scene prompts a new eye test. A player who has never been tested is treated the same way.
+Wearing any face item tagged `glasses` or contact lenses prevents falls. The lenses can stop matching, though: if the live prescription exceeds the last eye test by 150 degrees or more, the player falls even with correction, and the scene prompts a new eye test. A player who has never been tested is treated the same way. Fogged lenses can do the same; see Fog and anti-fog spray.
 
-Frame glasses can also fog up: below freezing, an unprotected pair has an hourly chance to fog, and a fogged player may fall even though they are corrected, with a scene that suggests anti-fog spray. The spray is sold at the cosmetics shop in the shopping centre (£6 for ten uses, two hours each), applied from the mirror like sunscreen, and can be set to apply automatically; it can only be used while wearing glasses. The courtyard and asylum events are unchanged.
+Two fixed events also exist: other students taking and crushing the glasses in the school courtyard causes one guaranteed fall after that event ends, and the first fall in the asylum has the doctor confiscate the glasses and hand over black contact lenses, once per save.
 
 ## Other events
 
-- Street mockery: a Myopic player wearing framed glasses in town may be mocked by a passer-by, raising stress; it opens a separate scene and returns to the same street.
+- Mockery: a Myopic player wearing framed glasses may be mocked in town streets, school hallways or the school library, raising stress; it opens a separate scene and returns to the same place.
 - Arcade: time spent there counts as screen time and raises the prescription, but not study time.
 - Combat: a branch is inserted at the head of the vanilla combat speech chain through the ModLoader replace patch, letting the enemy comment on the player's glasses once per fight; the tone follows enemy anger, and clearly inapplicable non-humans are skipped.
 
@@ -61,7 +61,7 @@ For 0.5.12.x; requires ModLoader, no other addons. Drop `MyopiaMod-1.8.0.zip` in
 
 面向 Degrees of Lewdity 0.5.12.x 的近视系统。长时间读书、上课或在游戏厅消磨时间会让视力逐渐变差；度数过高时获得【近视】特质，需要眼镜或隐形眼镜矫正，否则学习效率下降、容易摔倒。
 
-主要内容：随学习累积的度数、【近视】特质、医院的眼科诊所（验光与手术）、按度数判定的摔倒与相关场景、街头与战斗中的眼镜台词、中英双语文本与设置页，以及 debug 预览入口。
+主要内容：随学习累积的度数、【近视】特质、医院的眼科诊所（验光与手术）、按度数判定的摔倒与相关场景、镜片起雾与防雾喷雾、【眼镜控】特质、街头与学校及战斗中的眼镜台词、中英双语文本与设置页，以及 debug 预览入口。
 
 ### 语言
 
@@ -86,7 +86,7 @@ Options 里的 `Myopia 近视` 标签页用于切换模组文本的中英文。�
 
 ### 镜片起雾与防雾喷雾
 
-气温低于零度时，框架眼镜可能起雾。没有做防雾处理的镜片在冷天每小时都有概率起雾，起雾期间即使戴着眼镜也可能摔倒，场景里会提示去喷防雾喷雾。喷雾在商业街的化妆品店出售，£6 一瓶、十次用量、每次两小时；在镜子里像防晒霜一样使用，也可以设为自动补喷，只有戴着眼镜时才能使用。
+气温低于零度时，框架眼镜可能起雾。没有做防雾处理的镜片在冷天每小时都有概率起雾，起雾期间即使戴着眼镜也可能摔倒，场景里会提示去喷防雾喷雾。喷雾在商业街的化妆品店出售，£8 一瓶、二十次用量、每次两小时；在镜子里像防晒霜一样使用，可以设为自动补喷（仅在气温低于零度时触发），只有戴着眼镜时才能使用。
 
 ### 态度：眼镜控
 
@@ -96,7 +96,7 @@ Options 里的 `Myopia 近视` 标签页用于切换模组文本的中英文。�
 
 只在清醒且位于合理场景时判定：城镇街道、公园、森林、海滩、平原、学校、家、监狱和精神病院，水下与连续剧情不触发；并且只有具备【近视】特质才会因视力摔倒。触发后进入单独的摔倒场景，爬起来后回到原本要去的地方。疼痛为固定值，与原版绊倒的 `<<pain 4>>` 一致，使用原版红字标记。每小时概率为 `0.30 × (度数 / 1000)²`，未矫正时翻倍。
 
-佩戴任意带 `glasses` 属性的面饰或隐形眼镜时不会摔倒。但镜片可能不再匹配：实时度数比上次验光高出 150 度以上时，戴眼镜也会因视线发虚摔倒，场景提示改为提醒重新验光；从未验光时按同样规则处理。
+佩戴任意带 `glasses` 属性的面饰或隐形眼镜时不会摔倒。但镜片可能不再匹配：实时度数比上次验光高出 150 度以上时，戴眼镜也会因视线发虚摔倒，场景提示改为提醒重新验光；从未验光时按同样规则处理。镜片起雾时同理，见上一节。
 
 另有两处固定事件：学校中庭被抢走并踩碎眼镜时，等玩家离开踩碎事件、回到中庭之后必定摔倒一次；精神病院首次摔倒后会被医生收走眼镜，换上一副黑色隐形眼镜，每存档一次。
 
