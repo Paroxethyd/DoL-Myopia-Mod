@@ -68,7 +68,7 @@ With debug mode on, the mod settings tab gains a debug section for setting the p
 
 ## Installation
 
-For 0.5.12.x. Requires ModLoader and TweeReplacer.
+For 0.5.12.x. Requires ModLoader.
 
 Drop `MyopiaMod-1.10.8.zip` into `mods`, or sideload it in the mod manager. Do not extract it.
 
@@ -140,4 +140,4 @@ Drop `MyopiaMod-1.10.8.zip` into `mods`, or sideload it in the mod manager. Do n
 
 ### 安装
 
-适用于 0.5.12.x，需要 ModLoader 和 TweeReplacer。将 `MyopiaMod-1.10.8.zip` 放入 `mods` 文件夹，或在模组管理器中侧载，请勿解压。
+适用于 0.5.12.x，需要 ModLoader。将 `MyopiaMod-1.10.8.zip` 放入 `mods` 文件夹，或在模组管理器中侧载，请勿解压。
