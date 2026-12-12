@@ -1,22 +1,3 @@
-:: Myopia Settings [widget]
-<<widget "myopiaSettings">>
-	<<set _en to ($myopiaLang is "en")>>
-	<div class="settingsGrid">
-		<div class="settingsHeader options"><span class="gold">Myopia 近视</span></div>
-		<div class="settingsToggleItem">
-			<label>语言 / Language: <span class="gold"><<if _en>>English<<else>>中文<</if>></span></label>
-		</div>
-	</div>
-	<div class="settingsGrid">
-		<div class="settingsToggleItem">
-			<<button "中文">><<set $myopiaLang to "zh">><<replace #customOverlayContent>><<myopiaSettings>><</replace>><</button>>
-			&nbsp;
-			<<button "English">><<set $myopiaLang to "en">><<replace #customOverlayContent>><<myopiaSettings>><</replace>><</button>>
-		</div>
-	</div>
-	<p><small>切换之后，模组的文本会在下一次显示时更新。<br>After switching, the mod's text updates the next time it is shown.</small></p>
-<</widget>>
-
 :: Myopia Eye Clinic
 <<set $outside to 0>><<set $location to "hospital">><<effects>>
 <<npc Harper>><<set $NPCList[0].intro to 1>>
@@ -184,6 +165,18 @@ You push yourself up. What you are wearing is the right prescription, just not f
 <br><br>
 <<link "Get up">><<run SugarCube.Engine.play(State.variables.myopiaFallReturn || "Nightingale Street")>><</link>>
 <br>
+<<elseif $myopiaFallReason is "fogged">>
+Your lenses are fogged over, and the pavement smears into a white blur. You go down hard.<<gpain>><<pain 4>><br><br>
+You push yourself up and wipe the lenses on your sleeve. Some anti-fog spray would help.
+<br><br>
+<<link "Get up">><<run SugarCube.Engine.play(State.variables.myopiaFallReturn || "Nightingale Street")>><</link>>
+<br>
+<<elseif $myopiaFallReason is "broken">>
+The glasses are gone. Everything past your own feet is a blur, and the pavement seems to rise up and catch you.<<gpain>><<pain 4>><br><br>
+You push yourself up. You will need a new pair, or you will have to manage without.
+<br><br>
+<<link "Get up">><<run SugarCube.Engine.play(State.variables.myopiaFallReturn || "Nightingale Street")>><</link>>
+<br>
 <<else>>
 You catch your foot and go down hard. Pain flares through your palms and knees.<<gpain>><<pain 4>><br><br>
 For a moment the street refuses to come into focus, and you cannot tell whether it is the fall or your eyes.
@@ -197,6 +190,18 @@ You push yourself up, dust off your clothes, and look around to see who noticed.
 <<if $myopiaFallReason is "outdated">>
 你毫无预兆地绊了一下，视线忽然发虚，整个人重重摔在地上。<<gpain>><<pain 4>><br><br>
 你撑起身子。你戴的矫正还是上次验光时的度数，早就跟不上现在的眼睛了，得找时间重新验光。
+<br><br>
+<<link "站起来">><<run SugarCube.Engine.play(State.variables.myopiaFallReturn || "Nightingale Street")>><</link>>
+<br>
+<<elseif $myopiaFallReason is "fogged">>
+镜片上蒙着一层白雾，脚下的路只剩一团模糊的白。你重重摔在地上。<<gpain>><<pain 4>><br><br>
+你爬起来，用袖子擦了擦镜片。要是有防雾喷雾就好了。
+<br><br>
+<<link "站起来">><<run SugarCube.Engine.play(State.variables.myopiaFallReturn || "Nightingale Street")>><</link>>
+<br>
+<<elseif $myopiaFallReason is "broken">>
+眼镜已经碎了。除了脚下，眼前全是模糊的影子，路面迎上来把你绊倒。<<gpain>><<pain 4>><br><br>
+你撑着站起来。接下来只能去配一副新的，或者就这么将就着。
 <br><br>
 <<link "站起来">><<run SugarCube.Engine.play(State.variables.myopiaFallReturn || "Nightingale Street")>><</link>>
 <br>
@@ -290,11 +295,42 @@ Debug fight over. Turn counters reset.
 :: Myopia Mock [exitCheckBypass]
 <<generate1>><<person1>>
 <<if $myopiaLang is "en">>
+<<if $myopiaMockWhere is "school">>
+A student falls into step beside you and peers at your glasses. "Those are thick," <<he>> says, loud enough for the others to hear. "Can you even see the board?"
+<br><br>
+You keep walking. The laughter follows you down the hall.<<gstress>><<stress 6>>
+<br><br>
+<<link "Keep walking">><<run SugarCube.Engine.play(State.variables.myopiaMockReturn || "Hallways")>><</link>>
+<br>
+<<elseif $myopiaMockWhere is "library">>
+Someone leans around the end of a shelf and snorts at your glasses. "Reading the small print, are we?" <<he>> whispers, just loud enough to carry.
+<br><br>
+A few heads turn. You keep your eyes on the page until the heat leaves your face.<<gstress>><<stress 4>>
+<br><br>
+<<link "Keep reading">><<run SugarCube.Engine.play(State.variables.myopiaMockReturn || "School Library")>><</link>>
+<br>
+<<else>>
 A <<person>> passes, glances at your glasses and snorts. "Been reading in the dark, have we?" <<he>> says.
 <br><br>
 You let <<him>> walk on. It is not worth answering.<<gstress>><<stress 6>>
 <br><br>
 <<link "Keep walking">><<run SugarCube.Engine.play(State.variables.myopiaMockReturn || "Nightingale Street")>><</link>>
+<br>
+<</if>>
+<<else>>
+<<if $myopiaMockWhere is "school">>
+一个同校学生凑到你身边，歪头看了看你的眼镜，故意提高了声音：“镜片这么厚，黑板上的字你看得清吗？”
+<br><br>
+旁边几个人笑了起来。你只管往前走，笑声在走廊里跟着你。<<gstress>><<stress 6>>
+<br><br>
+<<link "继续走">><<run SugarCube.Engine.play(State.variables.myopiaMockReturn || "Hallways")>><</link>>
+<br>
+<<elseif $myopiaMockWhere is "library">>
+有人从书架那头探过身来，看见你的眼镜，压低声音笑了一下：“小字也看得这么认真啊，四眼。”
+<br><br>
+声音刚好传到旁边几个人的耳朵里，有人抬头看了你一眼。你盯着书页，等脸上的热度退下去。<<gstress>><<stress 4>>
+<br><br>
+<<link "继续看书">><<run SugarCube.Engine.play(State.variables.myopiaMockReturn || "School Library")>><</link>>
 <br>
 <<else>>
 一个<<person>>从你身边走过，扫了一眼你的眼镜，嗤笑了一声。“书读傻了吧。”<<he>>说。
@@ -303,4 +339,86 @@ You let <<him>> walk on. It is not worth answering.<<gstress>><<stress 6>>
 <br><br>
 <<link "继续走">><<run SugarCube.Engine.play(State.variables.myopiaMockReturn || "Nightingale Street")>><</link>>
 <br>
+<</if>>
+<</if>>
+
+:: Myopia Anti-Fog
+<<set $outside to 0>><<set $location to "shopping_centre">><<effects>>
+<<set _spray to MyopiaSpray.bottle>>
+<<set _spray.durationHours to Math.floor(MyopiaSpray.duration / TimeConstants.secondsPerHour)>>
+
+<<if $myopiaLang is "en">>
+You come to a shelf of small spray bottles labelled as anti-fog treatment.
+<<if MyopiaSpray.usesLeft gt 0>>
+	<<set _ownedBottles to Math.ceil(MyopiaSpray.usesLeft / _spray.uses)>>
+	<br>
+	You already own <<print _ownedBottles>> <<pluralise _ownedBottles "bottle">>, with <<print MyopiaSpray.usesLeft>> <<pluralise MyopiaSpray.usesLeft "use">> left.
+<</if>>
+<br><br>
+Each bottle costs <<printmoney _spray.price>> and has <<print _spray.uses>> uses. Each use keeps your glasses clear for around <<print _spray.durationHours>> <<pluralise _spray.durationHours "hour">>.
+<br>
+<<if Time.dayState is "night">>
+	<<link [[Steal a bottle|Myopia Anti-Fog]]>>
+		<<crimeUp `_spray.price / 100` "petty">>
+		<<run MyopiaSpray.addUses(_spray.uses)>>
+	<</link>><<crime "petty">>
+	<br>
+	<<link [[Steal a bottle and apply right now|Myopia Anti-Fog]]>>
+		<<crimeUp `_spray.price / 100` "petty">>
+		<<run MyopiaSpray.addUses(_spray.uses)>>
+		<<run MyopiaSpray.apply()>>
+	<</link>><<crime "petty">>
+<<elseif $money gte _spray.price>>
+	<<link [[Buy a bottle (<<printmoney _spray.price>>)|Myopia Anti-Fog]]>>
+		<<money `-_spray.price` "cosmetics">>
+		<<run MyopiaSpray.addUses(_spray.uses)>>
+	<</link>>
+	<br>
+	<<link [[Buy a bottle and apply right now (<<printmoney _spray.price>>)|Myopia Anti-Fog]]>>
+		<<money `-_spray.price` "cosmetics">>
+		<<run MyopiaSpray.addUses(_spray.uses)>>
+		<<run MyopiaSpray.apply()>>
+	<</link>>
+<<else>>
+	<span class="purple">You can't afford the purchase.</span>
+<</if>>
+<br><br>
+<<link [[Go back|Cosmetics Store]]>><</link>>
+<<else>>
+货架上摆着一排小喷雾瓶，标签上写着防雾处理。
+<<if MyopiaSpray.usesLeft gt 0>>
+	<<set _ownedBottles to Math.ceil(MyopiaSpray.usesLeft / _spray.uses)>>
+	<br>
+	你已经有 <<print _ownedBottles>> 瓶，还剩 <<print MyopiaSpray.usesLeft>> 次可用。
+<</if>>
+<br><br>
+每瓶 <<printmoney _spray.price>>，共 <<print _spray.uses>> 次。每次能让镜片保持约 <<print _spray.durationHours>> 小时不起雾。
+<br>
+<<if Time.dayState is "night">>
+	<<link [[偷一瓶|Myopia Anti-Fog]]>>
+		<<crimeUp `_spray.price / 100` "petty">>
+		<<run MyopiaSpray.addUses(_spray.uses)>>
+	<</link>><<crime "petty">>
+	<br>
+	<<link [[偷一瓶并当场喷上|Myopia Anti-Fog]]>>
+		<<crimeUp `_spray.price / 100` "petty">>
+		<<run MyopiaSpray.addUses(_spray.uses)>>
+		<<run MyopiaSpray.apply()>>
+	<</link>><<crime "petty">>
+<<elseif $money gte _spray.price>>
+	<<link [[买一瓶（<<printmoney _spray.price>>）|Myopia Anti-Fog]]>>
+		<<money `-_spray.price` "cosmetics">>
+		<<run MyopiaSpray.addUses(_spray.uses)>>
+	<</link>>
+	<br>
+	<<link [[买一瓶并当场喷上（<<printmoney _spray.price>>）|Myopia Anti-Fog]]>>
+		<<money `-_spray.price` "cosmetics">>
+		<<run MyopiaSpray.addUses(_spray.uses)>>
+		<<run MyopiaSpray.apply()>>
+	<</link>>
+<<else>>
+	<span class="purple">你买不起。</span>
+<</if>>
+<br><br>
+<<link [[回去|Cosmetics Store]]>><</link>>
 <</if>>

@@ -95,3 +95,82 @@
 		<</if>>
 	<</foldout>>
 <</widget>>
+
+<<widget "myopiaSprayDesc">>
+	<<set _en to ($myopiaLang is "en")>>
+	<<if _en>>
+		Your glasses are
+		<<if MyopiaSpray.isApplied()>>
+			<mouse class="gold tooltip-small" style="border-bottom-color:white">
+				protected against fogging
+				<span class="black">
+					Anti-fog spray keeps your lenses clear in the cold.
+				</span>
+			</mouse>
+			(<<print getTimeString(Math.floor(MyopiaSpray.timeLeft / 60))>> left).
+		<<else>>
+			<mouse class="gold tooltip-small" style="border-bottom-color:white">
+				not protected against fogging.
+				<span class="black">
+					Your lenses may fog up when it is cold.
+					<<if MyopiaSpray.usesLeft is 0>>
+						<br>
+						<i class="blue">Anti-fog spray can be acquired at the cosmetics shop</i>
+					<</if>>
+				</span>
+			</mouse>
+		<</if>>
+	<<else>>
+		你的眼镜
+		<<if MyopiaSpray.isApplied()>>
+			<mouse class="gold tooltip-small" style="border-bottom-color:white">
+				不会起雾。
+				<span class="black">
+					防雾喷雾让镜片在冷天也能保持清透。
+				</span>
+			</mouse>
+			(还剩 <<print getTimeString(Math.floor(MyopiaSpray.timeLeft / 60))>>)。
+		<<else>>
+			<mouse class="gold tooltip-small" style="border-bottom-color:white">
+				没有防雾处理。
+				<span class="black">
+					天冷时镜片可能会起雾。
+					<<if MyopiaSpray.usesLeft is 0>>
+						<br>
+						<i class="blue">防雾喷雾可以在化妆品店买到</i>
+					<</if>>
+				</span>
+			</mouse>
+		<</if>>
+	<</if>>
+<</widget>>
+
+<<widget "myopiaSprayLinks">>
+	<<set _en to ($myopiaLang is "en")>>
+	<<set _hasGlasses to ($worn.face.type || []).includes("glasses")>>
+	<<if !_hasGlasses>>
+		<br>
+		<span class="red"><<if _en>>You aren't wearing glasses, so you can't use the spray.<<else>>你没有佩戴眼镜，无法使用喷雾。<</if>></span>
+	<<elseif MyopiaSpray.isApplied()>>
+		<br>
+		<<cosmeticsicon "sunscreen">><<link `_en ? "Wipe off the anti-fog spray" : "擦掉防雾喷雾"`>>
+			<<set MyopiaSpray.autoApply to false>>
+			<<replace #myopiaSprayDescription>><<myopiaSprayDesc>><</replace>>
+			<<replace #myopiaSprayLinks>><<myopiaSprayLinks>><</replace>
+		<</link>> <<note `MyopiaSpray.usesLeft + (_en ? (" use" + (MyopiaSpray.usesLeft === 1 ? "" : "s") + " left") : " 次可用")`>>
+	<<elseif MyopiaSpray.usesLeft gt 0>>
+		<br>
+		<<cosmeticsicon "sunscreen">><<link `_en ? "Apply anti-fog spray" : "喷上防雾喷雾"`>>
+			<<run MyopiaSpray.apply()>>
+			<<replace #myopiaSprayDescription>><<myopiaSprayDesc>><</replace>>
+			<<replace #myopiaSprayLinks>><<myopiaSprayLinks>><</replace>
+		<</link>> <<note `MyopiaSpray.usesLeft + (_en ? (" use" + (MyopiaSpray.usesLeft === 1 ? "" : "s") + " left") : " 次可用")`>>
+	<</if>>
+	<br>
+	<<if MyopiaSpray.usesLeft gt 0>>
+		<<ind>><<link `MyopiaSpray.autoApply ? (_en ? "Stop applying" : "停止自动使用") : (_en ? "Apply when required" : "需要时自动使用")`>>
+			<<set MyopiaSpray.autoApply to !MyopiaSpray.autoApply>>
+			<<replace #myopiaSprayLinks>><<myopiaSprayLinks>><</replace>
+		<</link>>
+	<</if>>
+<</widget>>

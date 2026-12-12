@@ -25,19 +25,23 @@ The hospital foyer gains an eye clinic below the pharmacy, with Harper as the do
 
 Sydney's glasses-fitting scene gains an extra line for a Myopic player.
 
+## Fog and anti-fog spray
+
+Frame glasses fog up below freezing. An unprotected pair has an hourly chance to fog over in cold weather, and a fogged player can fall even while corrected; the scene suggests anti-fog spray. The spray is sold at the cosmetics shop in the shopping centre: £6 a bottle, ten uses, two hours per use. It is applied from the mirror like sunscreen, can be set to apply automatically, and only works while wearing glasses.
+
 ## Falls
 
-Falls are checked only while awake and in ordinary locations: town streets, the park, forest, beach, plains, school, home, prison and the asylum. Underwater and scripted sequences do not trigger them, and only the Myopic trait can cause a vision-related fall. A fall opens a separate scene and returns the player where they were going afterwards. Pain is fixed, matching the vanilla trip's `<<pain 4>>`, and uses the vanilla red marker. The hourly chance is `0.30 × (degrees / 1000)²`, doubled while uncorrected.
+Falls are checked only while awake and in ordinary locations: town streets, the park, forest, beach, plains, school, home, prison and the asylum. Underwater and scripted sequences do not trigger them, and only the Myopic trait can cause a vision-related fall. A fall opens a separate scene and returns the player where they were going afterwards. The courtyard fall happens after the glasses are crushed and the player leaves the event, not while it is still going on. Pain is fixed, matching the vanilla trip's `<<pain 4>>`, and uses the vanilla red marker. The hourly chance is `0.30 × (degrees / 1000)²`, doubled while uncorrected.
 
 Wearing any face item tagged `glasses` or contact lenses prevents falls. The lenses can stop matching, though: if the live prescription exceeds the last eye test by 150 degrees or more, the player falls even with correction, and the scene prompts a new eye test. A player who has never been tested is treated the same way.
 
-Two fixed events also exist: other students taking and crushing the glasses in the school courtyard causes one guaranteed fall, and the first fall in the asylum has the doctor confiscate the glasses and hand over black contact lenses, once per save.
+Frame glasses can also fog up: below freezing, an unprotected pair has an hourly chance to fog, and a fogged player may fall even though they are corrected, with a scene that suggests anti-fog spray. The spray is sold at the cosmetics shop in the shopping centre (£6 for ten uses, two hours each), applied from the mirror like sunscreen, and can be set to apply automatically; it can only be used while wearing glasses. The courtyard and asylum events are unchanged.
 
 ## Other events
 
 - Street mockery: a Myopic player wearing framed glasses in town may be mocked by a passer-by, raising stress; it opens a separate scene and returns to the same street.
 - Arcade: time spent there counts as screen time and raises the prescription, but not study time.
-- Combat: a branch is inserted at the head of the vanilla combat speech chain through TweeReplacer, letting the enemy comment on the player's glasses once per fight; the tone follows enemy anger, and clearly inapplicable non-humans are skipped.
+- Combat: a branch is inserted at the head of the vanilla combat speech chain through the ModLoader replace patch, letting the enemy comment on the player's glasses once per fight; the tone follows enemy anger, and clearly inapplicable non-humans are skipped.
 
 ## Statistics and debug
 
@@ -47,7 +51,7 @@ With debug enabled (`$debug is 1`), the mod settings tab gains a debug section t
 
 ## Installation
 
-For 0.5.12.x; requires ModLoader and TweeReplacer. Drop `MyopiaMod-1.6.0.zip` into `mods` or sideload it in the mod manager; do not extract.
+For 0.5.12.x; requires ModLoader, no other addons. Drop `MyopiaMod-1.7.0.zip` into `mods` or sideload it in the mod manager; do not extract.
 
 ## 中文
 
@@ -76,19 +80,23 @@ Options 里的 `Myopia 近视` 标签页用于切换模组文本的中英文。�
 
 在 Sydney 配眼镜的剧情里，有【近视】特质时会多一句相关对话。
 
+### 镜片起雾与防雾喷雾
+
+气温低于零度时，框架眼镜可能起雾。没有做防雾处理的镜片在冷天每小时都有概率起雾，起雾期间即使戴着眼镜也可能摔倒，场景里会提示去喷防雾喷雾。喷雾在商业街的化妆品店出售，£6 一瓶、十次用量、每次两小时；在镜子里像防晒霜一样使用，也可以设为自动补喷，只有戴着眼镜时才能使用。
+
 ### 摔倒
 
 只在清醒且位于合理场景时判定：城镇街道、公园、森林、海滩、平原、学校、家、监狱和精神病院，水下与连续剧情不触发；并且只有具备【近视】特质才会因视力摔倒。触发后进入单独的摔倒场景，爬起来后回到原本要去的地方。疼痛为固定值，与原版绊倒的 `<<pain 4>>` 一致，使用原版红字标记。每小时概率为 `0.30 × (度数 / 1000)²`，未矫正时翻倍。
 
 佩戴任意带 `glasses` 属性的面饰或隐形眼镜时不会摔倒。但镜片可能不再匹配：实时度数比上次验光高出 150 度以上时，戴眼镜也会因视线发虚摔倒，场景提示改为提醒重新验光；从未验光时按同样规则处理。
 
-另有两处固定事件：学校中庭被抢走并踩碎眼镜时必定摔倒一次；精神病院首次摔倒后会被医生收走眼镜，换上一副黑色隐形眼镜，每存档一次。
+另有两处固定事件：学校中庭被抢走并踩碎眼镜时，等玩家离开踩碎事件、回到中庭之后必定摔倒一次；精神病院首次摔倒后会被医生收走眼镜，换上一副黑色隐形眼镜，每存档一次。
 
 ### 其他事件
 
-- 街头嘲讽：有【近视】特质且戴着框架眼镜走在城镇街道时，有几率被路人嘲讽并增加压力，触发后进入单独场景，结束后回到原街道。
+- 街头嘲讽：有【近视】特质且戴着框架眼镜时，在城镇街道、学校走廊或学校图书馆有几率被嘲讽并增加压力，触发后进入单独场景，结束后回到原地点。
 - 游戏厅：停留在游戏厅的时间按屏幕用眼计算，同样增加度数，但不计入学习时间。
-- 战斗台词：通过 TweeReplacer 在原版战斗语音的对话链前插入一段分支，让敌人就角色的眼镜说一句，每场战斗一次；语气随敌人愤怒程度变化，明显不适用的人外不会触发。
+- 战斗台词：通过 ModLoader 自带的文本替换在原版战斗语音的对话链前插入一段分支，让敌人就角色的眼镜说一句，每场战斗一次；语气随敌人愤怒程度变化，明显不适用的人外不会触发。
 
 ### 统计与调试
 
@@ -98,4 +106,4 @@ Options 里的 `Myopia 近视` 标签页用于切换模组文本的中英文。�
 
 ### 安装
 
-适用于 0.5.12.x，需要 ModLoader 与 TweeReplacer。将 `MyopiaMod-1.6.0.zip` 放入 `mods` 文件夹，或在 Mod 管理器中侧载，请勿解压。
+适用于 0.5.12.x，只需要 ModLoader，不需要其他插件。将 `MyopiaMod-1.7.0.zip` 放入 `mods` 文件夹，或在 Mod 管理器中侧载，请勿解压。

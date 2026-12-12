@@ -35,6 +35,21 @@
 		examCost: 500,                // 验光费用（便士，£5）
 		examBlurThreshold: 150,       // 实际度数与上次验光相差超过这个值，眼镜就不够用了
 
+		// 防雾喷雾
+		sprayPrice: 600,              // 每瓶价格（便士）
+		sprayUses: 10,                // 每瓶使用次数
+		sprayDurationHours: 2,        // 单次有效时长
+
+		// 镜片起雾
+		fogTemperature: 0,            // 低于这个气温（摄氏度）才可能起雾
+		fogBaseChancePerHour: 0.20,   // 每小时基础概率，越冷越高
+		fogDurationHours: 1,          // 一次起雾持续多久
+
+		// 街上被嘲笑的概率
+		mockChanceStreet: 0.06,
+		mockChanceSchool: 0.07,
+		mockChanceLibrary: 0.05,
+
 		// 进入这些段落时，视为完成了一次学习（单位：分钟）
 		studyMinutesOnEnter: {
 			"Library Study": 20,
@@ -110,6 +125,13 @@
 		v.myopiaExamCost = CONFIG.examCost;
 		v.myopiaRoundUnit = CONFIG.roundUnit;
 		if (typeof v.myopiaFallReason !== "string") v.myopiaFallReason = "";
+		if (typeof v.myopiaSprayUses !== "number") v.myopiaSprayUses = 0;
+		if (typeof v.myopiaSprayLastsUntil !== "number") v.myopiaSprayLastsUntil = 0;
+		if (typeof v.myopiaSprayAuto !== "boolean") v.myopiaSprayAuto = false;
+		if (typeof v.myopiaFog !== "number") v.myopiaFog = 0;
+		if (typeof v.myopiaFogLastsUntil !== "number") v.myopiaFogLastsUntil = 0;
+		if (typeof v.myopiaMockWhere !== "string") v.myopiaMockWhere = "";
+		if (typeof v.myopiaCourtyardFallPending !== "number") v.myopiaCourtyardFallPending = 0;
 		if (typeof v.myopiaScreen !== "number" || !isFinite(v.myopiaScreen)) v.myopiaScreen = 0;
 		if (typeof v.myopiaFallPending !== "number") v.myopiaFallPending = 0;
 		if (typeof v.myopiaMockForce !== "number") v.myopiaMockForce = 0;
@@ -120,6 +142,11 @@
 	function degree() {
 		var v = ensure();
 		return v ? v.myopia : 0;
+	}
+
+	function stamp() {
+		var v = ensure();
+		return v && typeof v.timeStamp === "number" ? v.timeStamp : 0;
 	}
 
 	function hasTrait() {
@@ -166,6 +193,116 @@
 		var examined = examinedDegree();
 		if (examined < 0) return true;
 		return degree() - examined > CONFIG.examBlurThreshold;
+	}
+
+	// 防雾喷雾：照原版防晒霜的写法，一瓶若干次，每次两小时
+	var MyopiaSpray = {
+		get bottle() {
+			return { price: CONFIG.sprayPrice, uses: CONFIG.sprayUses };
+		},
+		get duration() {
+			return CONFIG.sprayDurationHours * 3600;
+		},
+		get usesLeft() {
+			var v = ensure();
+			return v ? Math.max(0, v.myopiaSprayUses | 0) : 0;
+		},
+		addUses: function (uses) {
+			var v = ensure();
+			if (!v) return;
+			v.myopiaSprayUses = Math.max(0, (v.myopiaSprayUses | 0) + (uses == null ? CONFIG.sprayUses : uses));
+		},
+		isApplied: function () {
+			var v = ensure();
+			if (!v) return false;
+			if (v.myopiaSprayLastsUntil && stamp() < v.myopiaSprayLastsUntil) return true;
+			v.myopiaSprayLastsUntil = 0;
+			return false;
+		},
+		get timeLeft() {
+			var v = ensure();
+			return v && v.myopiaSprayLastsUntil ? Math.max(0, v.myopiaSprayLastsUntil - stamp()) : 0;
+		},
+		apply: function () {
+			var v = ensure();
+			if (!v) return false;
+			if (!faceGlasses()) return false;
+			if ((v.myopiaSprayUses | 0) <= 0) return false;
+			v.myopiaSprayUses = Math.max(0, (v.myopiaSprayUses | 0) - 1);
+			v.myopiaSprayLastsUntil = stamp() + MyopiaSpray.duration;
+			v.myopiaFog = 0;
+			v.myopiaFogLastsUntil = 0;
+			return true;
+		},
+		remove: function () {
+			var v = ensure();
+			if (v) v.myopiaSprayLastsUntil = 0;
+		},
+		get autoApply() {
+			var v = ensure();
+			return !!(v && v.myopiaSprayAuto);
+		},
+		set autoApply(value) {
+			var v = ensure();
+			if (v) v.myopiaSprayAuto = !!value;
+		}
+	};
+	if (typeof window !== "undefined") window.MyopiaSpray = MyopiaSpray;
+
+	// 室外气温，拿不到就不判定
+	function outsideTemperature() {
+		try {
+			if (window.Weather && typeof window.Weather.temperature === "number" && isFinite(window.Weather.temperature)) {
+				return window.Weather.temperature;
+			}
+		} catch (e) {}
+		return null;
+	}
+
+	// 冷天戴框架眼镜时，镜片可能起雾；喷雾有效期内不会起雾
+	function updateFog(minutes) {
+		var v = ensure();
+		if (!v) return;
+		if (!faceGlasses()) {
+			v.myopiaFog = 0;
+			v.myopiaFogLastsUntil = 0;
+			return;
+		}
+		if (MyopiaSpray.isApplied()) {
+			v.myopiaFog = 0;
+			v.myopiaFogLastsUntil = 0;
+			return;
+		}
+		if (v.myopiaFog && stamp() >= v.myopiaFogLastsUntil) {
+			v.myopiaFog = 0;
+			v.myopiaFogLastsUntil = 0;
+		}
+		if (v.myopiaSprayAuto && !MyopiaSpray.isApplied() && MyopiaSpray.usesLeft > 0) {
+			var bound = false;
+			try {
+				bound = typeof window.pcAreArmsBound === "function" && window.pcAreArmsBound("any");
+			} catch (e) {}
+			if (!bound) MyopiaSpray.apply();
+		}
+		if (v.myopiaFog) return;
+		if (!v.outside || isSleeping() || v.combat) return;
+
+		var temp = outsideTemperature();
+		if (temp === null || temp >= CONFIG.fogTemperature) return;
+
+		var cold = Math.min(3, 1 + (CONFIG.fogTemperature - temp) / 10);
+		var p = Math.min(0.8, CONFIG.fogBaseChancePerHour * cold);
+		var probability = 1 - Math.pow(1 - p, minutes / 60);
+		if (Math.random() >= probability) return;
+
+		v.myopiaFog = 1;
+		v.myopiaFogLastsUntil = stamp() + CONFIG.fogDurationHours * 3600;
+		queue(
+			L(
+				"你的镜片蒙上了一层白雾，眼前的东西都糊成了影子。",
+				"Your lenses fog over, and the world smears into pale shapes."
+			)
+		);
 	}
 
 	function queue(message) {
@@ -227,12 +364,17 @@
 		var d = clampDegree(v.myopia);
 		if (d <= 0 || !hasTrait()) return;
 
-		// 戴眼镜时本来不会摔倒，除非上次验光后度数又涨了太多，镜片已经不够用
+		// 戴眼镜时本来不会摔倒。镜片起雾，或上次验光后度数又涨了太多，都会让镜片不再可靠
 		var outdated = false;
 		if (hasCorrection()) {
-			if (!prescriptionOutdated()) return;
-			outdated = true;
-			v.myopiaFallReason = "outdated";
+			if (v.myopiaFog) {
+				v.myopiaFallReason = "fogged";
+			} else if (!prescriptionOutdated()) {
+				return;
+			} else {
+				outdated = true;
+				v.myopiaFallReason = "outdated";
+			}
 		} else {
 			v.myopiaFallReason = "uncorrected";
 		}
@@ -281,6 +423,7 @@
 			addEyeStrain(minutes, CONFIG.arcadeFactor, true);
 		}
 
+		updateFog(minutes);
 		rollFall(minutes);
 	}
 
@@ -313,6 +456,12 @@
 			v.myopiaWasGlasses = v.worn && v.worn.face && Array.isArray(v.worn.face.type) && v.worn.face.type.indexOf("glasses") !== -1 ? 1 : 0;
 		}
 		var title = typeof State !== "undefined" ? State.passage : "";
+		// 中庭踩碎眼镜：等事件结束、回到中庭之后再必定摔一次
+		if (v && v.myopiaCourtyardFallPending && (title === "School Front Courtyard" || title === "School Rear Courtyard")) {
+			v.myopiaCourtyardFallPending = 0;
+			v.myopiaFallPending = 1;
+			v.myopiaFallReason = "broken";
+		}
 		var minutes = CONFIG.studyMinutesOnEnter[title];
 		// 教室里的“课前学习”和“课前休息”共用同一个段落：$phase 为 0 时是休息
 		if (minutes && (title === "History Classroom Study" || title === "Science Classroom Study") && v && v.phase === 0) {
@@ -460,6 +609,70 @@
 		return false;
 	}
 
+	// 镜子里的防雾喷雾：有 TweeReplacer 时由补丁直接生成，没有时在这里补上
+	function decorateMirror() {
+		var passage = currentPassage();
+		if (!passage) return;
+		if (passage.querySelector("#myopiaSprayLinks")) return;
+		var sunscreen = passage.querySelector("#sunscreenLinks");
+		if (!sunscreen) return;
+		var item = sunscreen.closest ? sunscreen.closest(".settingsToggleItem") : null;
+		if (!item || !item.parentNode) return;
+
+		var holder = document.createElement("div");
+		holder.className = "settingsToggleItem";
+		holder.innerHTML =
+			'<span class="gold bold">Glasses:</span><br>' +
+			'<span id="myopiaSprayDescription"></span>' +
+			'<span id="myopiaSprayLinks"></span>';
+		item.parentNode.insertBefore(holder, item.nextSibling);
+		var $ = jq();
+		if (!$) return;
+		$(holder.querySelector("#myopiaSprayDescription")).wiki("<<myopiaSprayDesc>>");
+		$(holder.querySelector("#myopiaSprayLinks")).wiki("<<myopiaSprayLinks>>");
+	}
+
+	// 化妆品店里加上防雾喷雾的货架条目
+	function decorateCosmetics() {
+		var passage = currentPassage();
+		if (!passage) return;
+		// 补丁已经生成过就不要再插一遍
+		if (document.querySelectorAll('a[data-passage="Myopia Anti-Fog"]').length) return;
+		var sunscreen = passage.querySelector('a[data-passage="Cosmetics Sunscreen"]');
+		if (!sunscreen) return;
+
+		var link = document.createElement("a");
+		link.className = "link-internal macro-link myopia-spray-link";
+		link.setAttribute("data-passage", "Myopia Anti-Fog");
+		link.appendChild(document.createTextNode(L("看看防雾喷雾", "Look at anti-fog spray")));
+		link.addEventListener("click", function (event) {
+			event.preventDefault();
+			playPassage("Myopia Anti-Fog");
+		});
+
+		var v = ensure();
+		var icon = null;
+		if (!v.options || v.options.images !== 0) {
+			icon = document.createElement("img");
+			icon.className = "icon";
+			icon.src = "img/misc/icon/sunscreen.png";
+			icon.alt = "";
+		}
+
+		var br = sunscreen.nextElementSibling;
+		while (br && br.tagName !== "BR") br = br.nextElementSibling;
+		var parent = sunscreen.parentNode;
+		if (br && br.parentNode === parent) {
+			parent.insertBefore(link, br.nextSibling);
+			parent.insertBefore(document.createElement("br"), link.nextSibling);
+			if (icon) parent.insertBefore(icon, link);
+		} else {
+			parent.insertBefore(link, sunscreen.nextSibling);
+			parent.insertBefore(document.createElement("br"), link.nextSibling);
+			if (icon) parent.insertBefore(icon, link);
+		}
+	}
+
 	function injectClinicLink() {
 		var passage = currentPassage();
 		if (!passage || passage.querySelector("a.myopia-clinic-link")) return;
@@ -520,24 +733,8 @@
 		if (!v.myopiaWasGlasses) return;
 		if (!v.worn || !v.worn.face || v.worn.face.name !== "naked") return;
 
-		var passage = currentPassage();
-		if (!passage || passage.querySelector(".myopia-courtyard-fall")) return;
-
-		var pain = CONFIG.fallPain;
-		try {
-			statChange.pain(pain);
-		} catch (e) {
-			v.pain = Math.min(200, (v.pain || 0) + pain * 4);
-		}
-		v.myopiaFalls += 1;
-
-		var block = document.createElement("div");
-		block.className = "myopia-courtyard-fall myopia-text";
-		block.innerHTML = L(
-			"你脚下一软，整个人向前扑倒。碎镜片在掌心下硌得生疼。模糊的视野里，那个人只是笑了一声。",
-			"Your legs give way and you pitch forward. Shards of glass grind into your palm. Through the blur, you see them laugh."
-		) + "<br><br>";
-		insertBlock(passage, block);
+		// 先记下来，等玩家点 Next 离开踩碎事件、回到中庭时再摔
+		v.myopiaCourtyardFallPending = 1;
 	}
 
 	function asylumLensEvent() {
@@ -649,12 +846,27 @@
 		if (!v) return;
 		if (!hasTrait() || !faceGlasses()) return;
 		if (v.combat || isSleeping()) return;
-		if (String(v.location) !== "town" || !v.outside) return;
-		if (!v.myopiaMockForce && Math.random() > 0.06) return;
 		if (typeof State === "undefined") return;
 		if (State.passage === "Myopia Mock") return;
 
+		var where = null;
+		var chance = 0;
+		var location = String(v.location || "");
+		if (location === "town" && v.outside) {
+			where = "street";
+			chance = CONFIG.mockChanceStreet;
+		} else if (location === "school" && State.passage === "Hallways") {
+			where = "school";
+			chance = CONFIG.mockChanceSchool;
+		} else if (location === "school" && State.passage === "School Library") {
+			where = "library";
+			chance = CONFIG.mockChanceLibrary;
+		}
+		if (!where) return;
+		if (!v.myopiaMockForce && Math.random() > chance) return;
+
 		v.myopiaMockForce = 0;
+		v.myopiaMockWhere = where;
 		v.myopiaMockReturn = State.passage;
 		window.setTimeout(function () {
 			playPassage("Myopia Mock");
@@ -882,6 +1094,8 @@
 		runHook("fallScene", maybeFallScene);
 		runHook("notices", showNotices);
 		runHook("clinicLink", injectClinicLink);
+		runHook("mirrorSpray", decorateMirror);
+		runHook("cosmeticsSpray", decorateCosmetics);
 		runHook("journal", decorateJournal);
 		runHook("traits", decorateTraits);
 		runHook("statistics", decorateStatistics);
