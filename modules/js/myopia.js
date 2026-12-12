@@ -36,8 +36,8 @@
 		examBlurThreshold: 150,       // 实际度数与上次验光相差超过这个值，眼镜就不够用了
 
 		// 防雾喷雾
-		sprayPrice: 600,              // 每瓶价格（便士）
-		sprayUses: 10,                // 每瓶使用次数
+		sprayPrice: 800,              // 每瓶价格（便士）
+		sprayUses: 20,                // 每瓶使用次数
 		sprayDurationHours: 2,        // 单次有效时长
 
 		// 镜片起雾
@@ -49,6 +49,11 @@
 		mockChanceStreet: 0.06,
 		mockChanceSchool: 0.07,
 		mockChanceLibrary: 0.05,
+
+		// 眼镜控
+		glassesHoursNeeded: 100,      // 累计佩戴框架眼镜的小时数
+		glassesLovesNeeded: 10,       // 与戴眼镜 NPC 的好感增加次数
+		glassesLoveBonus: 0.15,       // 好感增加加快 15%（按整数概率结算）
 
 		// 进入这些段落时，视为完成了一次学习（单位：分钟）
 		studyMinutesOnEnter: {
@@ -132,6 +137,10 @@
 		if (typeof v.myopiaFogLastsUntil !== "number") v.myopiaFogLastsUntil = 0;
 		if (typeof v.myopiaMockWhere !== "string") v.myopiaMockWhere = "";
 		if (typeof v.myopiaCourtyardFallPending !== "number") v.myopiaCourtyardFallPending = 0;
+		if (typeof v.myopiaGlassesHours !== "number" || !isFinite(v.myopiaGlassesHours)) v.myopiaGlassesHours = 0;
+		if (typeof v.myopiaGlassesLoves !== "number") v.myopiaGlassesLoves = 0;
+		if (typeof v.myopiaGlassesUnlocked !== "number") v.myopiaGlassesUnlocked = 0;
+		if (typeof v.myopiaGlassesFetish !== "boolean") v.myopiaGlassesFetish = false;
 		if (typeof v.myopiaScreen !== "number" || !isFinite(v.myopiaScreen)) v.myopiaScreen = 0;
 		if (typeof v.myopiaFallPending !== "number") v.myopiaFallPending = 0;
 		if (typeof v.myopiaMockForce !== "number") v.myopiaMockForce = 0;
@@ -277,7 +286,17 @@
 			v.myopiaFog = 0;
 			v.myopiaFogLastsUntil = 0;
 		}
-		if (v.myopiaSprayAuto && !MyopiaSpray.isApplied() && MyopiaSpray.usesLeft > 0) {
+
+		var temp = outsideTemperature();
+
+		// 自动补喷只在可能起雾的天气里生效（低于阈值才喷）
+		if (
+			v.myopiaSprayAuto &&
+			!MyopiaSpray.isApplied() &&
+			MyopiaSpray.usesLeft > 0 &&
+			temp !== null &&
+			temp < CONFIG.fogTemperature
+		) {
 			var bound = false;
 			try {
 				bound = typeof window.pcAreArmsBound === "function" && window.pcAreArmsBound("any");
@@ -286,8 +305,6 @@
 		}
 		if (v.myopiaFog) return;
 		if (!v.outside || isSleeping() || v.combat) return;
-
-		var temp = outsideTemperature();
 		if (temp === null || temp >= CONFIG.fogTemperature) return;
 
 		var cold = Math.min(3, 1 + (CONFIG.fogTemperature - temp) / 10);
@@ -304,6 +321,79 @@
 			)
 		);
 	}
+
+	// --- 眼镜控 ---
+	// 严格判定：只认面饰对象的 type 里含 glasses；Sydney 的眼镜是独立状态
+	function itemHasGlassesType(item) {
+		if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+		var type = item.type;
+		if (Array.isArray(type)) return type.indexOf("glasses") !== -1;
+		if (typeof type === "string") return type === "glasses";
+		return false;
+	}
+
+	function faceHasGlasses(face) {
+		if (!face) return false;
+		if (Array.isArray(face)) return face.some(itemHasGlassesType);
+		return itemHasGlassesType(face);
+	}
+
+	function npcWearsGlasses(name) {
+		var v = ensure();
+		if (!v) return false;
+		// Sydney 的眼镜是 $sydney.glasses 记的状态，不放在面饰槽里
+		if (name === "Sydney") {
+			var s = v.sydney && v.sydney.glasses;
+			return s === "glasses" || s === "playerbought";
+		}
+		var list = v.NPCNameList || [];
+		var index = list.indexOf(name);
+		if (index < 0) return false;
+		var npc = (v.NPCName || [])[index];
+		if (!npc) return false;
+		if (faceHasGlasses(npc.face)) return true;
+		if (npc.outfit && faceHasGlasses(npc.outfit.face)) return true;
+		if (npc.clothes && faceHasGlasses(npc.clothes.face)) return true;
+		if (Array.isArray(npc.outfits)) {
+			for (var i = 0; i < npc.outfits.length; i++) {
+				var outfit = npc.outfits[i];
+				if (outfit && typeof outfit === "object" && faceHasGlasses(outfit.face)) return true;
+			}
+		}
+		return false;
+	}
+
+	function checkGlassesUnlock() {
+		var v = ensure();
+		if (!v || v.myopiaGlassesUnlocked) return;
+		if (v.myopiaGlassesHours >= CONFIG.glassesHoursNeeded && v.myopiaGlassesLoves >= CONFIG.glassesLovesNeeded) {
+			v.myopiaGlassesUnlocked = 1;
+			queue(
+				L(
+					"你发现自己总会多看戴眼镜的人几眼。也许可以在态度里想想这件事。",
+					"You catch yourself looking twice at people in glasses. Perhaps it is worth thinking about under Attitudes."
+				)
+			);
+		}
+	}
+
+	// 供原版 npcincr 调用：返回调整后的好感值，并记录互动次数
+	function loveGain(name, value) {
+		var v = ensure();
+		var amount = Number(value);
+		if (!v || !isFinite(amount) || amount <= 0) return value;
+		if (!npcWearsGlasses(name)) return amount;
+
+		v.myopiaGlassesLoves += 1;
+		if (v.myopiaGlassesFetish) {
+			// 按 15% 的期望值做整数结算：+1 有 15% 概率变成 +2
+			var extra = Math.floor(amount * CONFIG.glassesLoveBonus + Math.random());
+			amount += extra;
+		}
+		checkGlassesUnlock();
+		return amount;
+	}
+	if (typeof window !== "undefined") window.myopiaLoveGain = loveGain;
 
 	function queue(message) {
 		var v = ensure();
@@ -423,6 +513,12 @@
 			addEyeStrain(minutes, CONFIG.arcadeFactor, true);
 		}
 
+		// 清醒并戴着框架眼镜时累计佩戴时长（隐形眼镜不算）
+		if (faceGlasses() && !isSleeping()) {
+			v.myopiaGlassesHours += minutes / 60;
+			checkGlassesUnlock();
+		}
+
 		updateFog(minutes);
 		rollFall(minutes);
 	}
@@ -449,6 +545,7 @@
 		hookTime();
 		var v = vars();
 		armCombatSpeech();
+		checkGlassesUnlock();
 		// 调试用：地址栏带 #myopia-debug 时打开调试面板
 		if (v && typeof location !== "undefined" && location.hash === "#myopia-debug") v.debug = 1;
 		if (v) {
@@ -568,7 +665,6 @@
 
 	function decorateTraits() {
 		if (overlayKey() !== "traits") return;
-		if (!hasTrait()) return;
 		var lists = document.getElementById("traitLists");
 		if (!lists) return;
 
@@ -577,15 +673,32 @@
 			var heading = lists.querySelector("div > h4");
 			if (heading) box = heading.parentNode;
 		}
-		if (!box || box.querySelector(".myopia-trait")) return;
+		if (!box) return;
 
-		var row = document.createElement("div");
-		row.className = "trait myopia-trait";
-		row.innerHTML = L(
-			'<span class="red">近视</span> - <small>你的视力很差。睡觉之外，你必须佩戴眼镜或隐形眼镜，否则容易摔倒，读书也会变得吃力。</small>',
-			'<span class="red">Myopic</span> - <small>Your eyesight is bad. Outside of sleep, you need glasses or contact lenses, or you will trip and struggle to read.</small>'
-		);
-		box.appendChild(row);
+		if (hasTrait() && !box.querySelector(".myopia-trait-myopia")) {
+			var row = document.createElement("div");
+			row.className = "trait myopia-trait-myopia";
+			row.innerHTML = L(
+				'<span class="red">近视</span> - <small>你的视力很差。睡觉之外，你必须佩戴眼镜或隐形眼镜，否则容易摔倒，读书也会变得吃力。</small>',
+				'<span class="red">Myopic</span> - <small>Your eyesight is bad. Outside of sleep, you need glasses or contact lenses, or you will trip and struggle to read.</small>'
+			);
+			box.appendChild(row);
+		}
+
+		if (v_glassesFetish() && !box.querySelector(".myopia-trait-glasses")) {
+			var glassesRow = document.createElement("div");
+			glassesRow.className = "trait myopia-trait-glasses";
+			glassesRow.innerHTML = L(
+				'<span class="gold">眼镜控</span> - <small>你对戴眼镜的人更容易产生好感。</small>',
+				'<span class="gold">Glasses Fetishist</span> - <small>You warm to people who wear glasses more easily.</small>'
+			);
+			box.appendChild(glassesRow);
+		}
+	}
+
+	function v_glassesFetish() {
+		var v = ensure();
+		return !!(v && v.myopiaGlassesFetish);
 	}
 
 	function playPassage(passage) {
@@ -655,7 +768,7 @@
 		if (!v.options || v.options.images !== 0) {
 			icon = document.createElement("img");
 			icon.className = "icon";
-			icon.src = "img/misc/icon/sunscreen.png";
+			icon.src = "img/misc/icon/hairspray.png";
 			icon.alt = "";
 		}
 
@@ -1037,6 +1150,20 @@
 		debugGo("Sydney Shopping Glasses");
 	}
 
+	// 调试：直接给予或移除【眼镜控】
+	function debugFetish(on) {
+		var v = ensure();
+		if (!v) return;
+		if (on) {
+			v.myopiaGlassesHours = Math.max(v.myopiaGlassesHours, CONFIG.glassesHoursNeeded);
+			v.myopiaGlassesLoves = Math.max(v.myopiaGlassesLoves, CONFIG.glassesLovesNeeded);
+			v.myopiaGlassesUnlocked = 1;
+			v.myopiaGlassesFetish = true;
+		} else {
+			v.myopiaGlassesFetish = false;
+		}
+	}
+
 	function debugOverlay(key) {
 		closeAnyOverlay();
 		try {
@@ -1225,6 +1352,7 @@
 		debugFall: debugFall,
 		debugMock: debugMock,
 		debugOverlay: debugOverlay,
+		debugFetish: debugFetish,
 		hookErrors: hookErrors,
 		hasGlassesPassage: function () {
 			var v = vars();

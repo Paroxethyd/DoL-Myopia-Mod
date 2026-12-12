@@ -8,12 +8,22 @@
     {
       "passageName": "Cosmetics Store",
       "from": "<<cosmeticsicon \"sunscreen\">><<link [[Look at sunscreen|Cosmetics Sunscreen]]>><</link>>",
-      "to": "<<cosmeticsicon \"sunscreen\">><<link [[Look at sunscreen|Cosmetics Sunscreen]]>><</link>>\n\t\t<br>\n\t\t<<cosmeticsicon \"sunscreen\">><<link [[Look at anti-fog spray|Myopia Anti-Fog]]>><</link>>"
+      "to": "<<cosmeticsicon \"sunscreen\">><<link [[Look at sunscreen|Cosmetics Sunscreen]]>><</link>>\n\t\t<br>\n\t\t<<icon \"hairspray.png\">><<link [[Look at anti-fog spray|Myopia Anti-Fog]]>><</link>>"
     },
     {
       "passageName": "Widgets Mirror",
       "from": "\t\t\t\t<<checkbox \"$options.tanLines\" false true autocheck>> Enable tanning lines from clothing\n\t\t\t</label>\n\t\t\t<mouse class=\"tooltip-small linkBlue\">(?)<span>Disables the visual aspect of tanning lines. Only for sidebar.</span></mouse>\n\t\t</div>",
       "to": "\t\t\t\t<<checkbox \"$options.tanLines\" false true autocheck>> Enable tanning lines from clothing\n\t\t\t</label>\n\t\t\t<mouse class=\"tooltip-small linkBlue\">(?)<span>Disables the visual aspect of tanning lines. Only for sidebar.</span></mouse>\n\t\t</div>\n\t\t<div class=\"settingsToggleItem\">\n\t\t\t<span class=\"gold bold\">Glasses:</span>\n\t\t\t<br>\n\t\t\t<span id=\"myopiaSprayDescription\">\n\t\t\t\t<<myopiaSprayDesc>>\n\t\t\t</span>\n\t\t\t<span id=\"myopiaSprayLinks\">\n\t\t\t\t<<myopiaSprayLinks>>\n\t\t\t</span>\n\t\t</div>"
+    },
+    {
+      "passageName": "Widgets Named Npcs",
+      "from": "\t\t<<set $NPCName[_i].love += _val>>",
+      "to": "\t\t<<set _val to myopiaLoveGain(_nam, _val)>>\n\t\t<<set $NPCName[_i].love += _val>>"
+    },
+    {
+      "passageName": "Widgets Attitudes",
+      "from": "\t\t<<loveInterestFunction>>\n\t</div>",
+      "to": "\t\t<<loveInterestFunction>>\n\t\t<div class=\"settingsToggleItem\">\n\t\t\t<span class=\"gold bold\">Glasses:</span>\n\t\t\t<br>\n\t\t\t<<if $myopiaGlassesUnlocked is 1>>\n\t\t\t\t<label><<checkbox \"$myopiaGlassesFetish\" false true autocheck>> <<if $myopiaLang is \"en\">>You like people in glasses. You warm to them faster.<<else>>你喜欢戴眼镜的人，也更容易对他们产生好感。<</if>></label>\n\t\t\t<<else>>\n\t\t\t\t<input type=\"radio\" disabled /> <span class=\"black\"><i><<if $myopiaLang is \"en\">>You haven't given glasses much thought yet.<<else>>你还没有对眼镜产生特别的兴趣。<</if>></i></span>\n\t\t\t<</if>>\n\t\t</div>\n\t</div>"
     }
   ]
 }

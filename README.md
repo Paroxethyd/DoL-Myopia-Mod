@@ -29,6 +29,10 @@ Sydney's glasses-fitting scene gains an extra line for a Myopic player.
 
 Frame glasses fog up below freezing. An unprotected pair has an hourly chance to fog over in cold weather, and a fogged player can fall even while corrected; the scene suggests anti-fog spray. The spray is sold at the cosmetics shop in the shopping centre: £6 a bottle, ten uses, two hours per use. It is applied from the mirror like sunscreen, can be set to apply automatically, and only works while wearing glasses.
 
+## Glasses fetish
+
+Wearing framed glasses for a hundred hours while gaining a named NPC's affection ten times in glasses unlocks an option under Attitudes. Turning it on grants the Glasses Fetishist trait: affection with people in glasses rises slightly faster. The trait text does not mention the exact rate.
+
 ## Falls
 
 Falls are checked only while awake and in ordinary locations: town streets, the park, forest, beach, plains, school, home, prison and the asylum. Underwater and scripted sequences do not trigger them, and only the Myopic trait can cause a vision-related fall. A fall opens a separate scene and returns the player where they were going afterwards. The courtyard fall happens after the glasses are crushed and the player leaves the event, not while it is still going on. Pain is fixed, matching the vanilla trip's `<<pain 4>>`, and uses the vanilla red marker. The hourly chance is `0.30 × (degrees / 1000)²`, doubled while uncorrected.
@@ -47,11 +51,11 @@ Frame glasses can also fog up: below freezing, an unprotected pair has an hourly
 
 The statistics overlay gains a collapsible "Myopia" section matching the vanilla style, listing the last eye test, accumulated study hours, falls and surgeries.
 
-With debug enabled (`$debug is 1`), the mod settings tab gains a debug section to set the prescription, jump to the clinic and surgery stages, trigger the courtyard and asylum events, preview the fall and mockery scenes, check the combat line, and open the journal and statistics panel. It stays hidden in normal play.
+With debug enabled (`$debug is 1`), the mod settings tab gains a debug section to set the prescription, jump to the clinic and surgery stages, trigger the courtyard and asylum events, preview the fall and mockery scenes, check the combat line, open the journal and statistics panel, and grant or remove the glasses fetish. It stays hidden in normal play.
 
 ## Installation
 
-For 0.5.12.x; requires ModLoader, no other addons. Drop `MyopiaMod-1.7.0.zip` into `mods` or sideload it in the mod manager; do not extract.
+For 0.5.12.x; requires ModLoader, no other addons. Drop `MyopiaMod-1.8.0.zip` into `mods` or sideload it in the mod manager; do not extract.
 
 ## 中文
 
@@ -84,6 +88,10 @@ Options 里的 `Myopia 近视` 标签页用于切换模组文本的中英文。�
 
 气温低于零度时，框架眼镜可能起雾。没有做防雾处理的镜片在冷天每小时都有概率起雾，起雾期间即使戴着眼镜也可能摔倒，场景里会提示去喷防雾喷雾。喷雾在商业街的化妆品店出售，£6 一瓶、十次用量、每次两小时；在镜子里像防晒霜一样使用，也可以设为自动补喷，只有戴着眼镜时才能使用。
 
+### 态度：眼镜控
+
+累计佩戴框架眼镜一百小时、并与戴眼镜的 NPC 增加十次好感之后，态度页会出现对应选项；勾选即获得【眼镜控】特质，对戴眼镜的人好感增加略快。特质描述里不写具体数值。
+
 ### 摔倒
 
 只在清醒且位于合理场景时判定：城镇街道、公园、森林、海滩、平原、学校、家、监狱和精神病院，水下与连续剧情不触发；并且只有具备【近视】特质才会因视力摔倒。触发后进入单独的摔倒场景，爬起来后回到原本要去的地方。疼痛为固定值，与原版绊倒的 `<<pain 4>>` 一致，使用原版红字标记。每小时概率为 `0.30 × (度数 / 1000)²`，未矫正时翻倍。
@@ -102,8 +110,8 @@ Options 里的 `Myopia 近视` 标签页用于切换模组文本的中英文。�
 
 统计面板末尾新增可折叠的“Myopia”分栏，写法与原版一致，列出最近一次验光、累计学习小时、摔倒次数和手术次数。
 
-开启 debug（`$debug` 为 1）后，模组设置页会多出调试栏，可设置度数、跳转诊所与手术阶段、触发中庭与精神病院事件、预览摔倒与嘲讽场景、查看战斗台词，以及打开日志和统计面板。正常游玩时不出现。
+开启 debug（`$debug` 为 1）后，模组设置页会多出调试栏，可设置度数、跳转诊所与手术阶段、触发中庭与精神病院事件、预览摔倒与嘲讽场景、查看战斗台词、打开日志和统计面板，以及直接获得或移除【眼镜控】。正常游玩时不出现。
 
 ### 安装
 
-适用于 0.5.12.x，只需要 ModLoader，不需要其他插件。将 `MyopiaMod-1.7.0.zip` 放入 `mods` 文件夹，或在 Mod 管理器中侧载，请勿解压。
+适用于 0.5.12.x，只需要 ModLoader，不需要其他插件。将 `MyopiaMod-1.8.0.zip` 放入 `mods` 文件夹，或在 Mod 管理器中侧载，请勿解压。

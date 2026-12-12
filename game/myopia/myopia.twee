@@ -363,22 +363,26 @@ Each bottle costs <<printmoney _spray.price>> and has <<print _spray.uses>> uses
 		<<run MyopiaSpray.addUses(_spray.uses)>>
 	<</link>><<crime "petty">>
 	<br>
+<<if ($worn.face.type || []).includes("glasses")>>
 	<<link [[Steal a bottle and apply right now|Myopia Anti-Fog]]>>
 		<<crimeUp `_spray.price / 100` "petty">>
 		<<run MyopiaSpray.addUses(_spray.uses)>>
 		<<run MyopiaSpray.apply()>>
 	<</link>><<crime "petty">>
+<</if>>
 <<elseif $money gte _spray.price>>
 	<<link [[Buy a bottle (<<printmoney _spray.price>>)|Myopia Anti-Fog]]>>
 		<<money `-_spray.price` "cosmetics">>
 		<<run MyopiaSpray.addUses(_spray.uses)>>
 	<</link>>
 	<br>
+<<if ($worn.face.type || []).includes("glasses")>>
 	<<link [[Buy a bottle and apply right now (<<printmoney _spray.price>>)|Myopia Anti-Fog]]>>
 		<<money `-_spray.price` "cosmetics">>
 		<<run MyopiaSpray.addUses(_spray.uses)>>
 		<<run MyopiaSpray.apply()>>
 	<</link>>
+<</if>>
 <<else>>
 	<span class="purple">You can't afford the purchase.</span>
 <</if>>
@@ -400,22 +404,26 @@ Each bottle costs <<printmoney _spray.price>> and has <<print _spray.uses>> uses
 		<<run MyopiaSpray.addUses(_spray.uses)>>
 	<</link>><<crime "petty">>
 	<br>
+<<if ($worn.face.type || []).includes("glasses")>>
 	<<link [[偷一瓶并当场喷上|Myopia Anti-Fog]]>>
 		<<crimeUp `_spray.price / 100` "petty">>
 		<<run MyopiaSpray.addUses(_spray.uses)>>
 		<<run MyopiaSpray.apply()>>
 	<</link>><<crime "petty">>
+<</if>>
 <<elseif $money gte _spray.price>>
 	<<link [[买一瓶（<<printmoney _spray.price>>）|Myopia Anti-Fog]]>>
 		<<money `-_spray.price` "cosmetics">>
 		<<run MyopiaSpray.addUses(_spray.uses)>>
 	<</link>>
 	<br>
+<<if ($worn.face.type || []).includes("glasses")>>
 	<<link [[买一瓶并当场喷上（<<printmoney _spray.price>>）|Myopia Anti-Fog]]>>
 		<<money `-_spray.price` "cosmetics">>
 		<<run MyopiaSpray.addUses(_spray.uses)>>
 		<<run MyopiaSpray.apply()>>
 	<</link>>
+<</if>>
 <<else>>
 	<span class="purple">你买不起。</span>
 <</if>>

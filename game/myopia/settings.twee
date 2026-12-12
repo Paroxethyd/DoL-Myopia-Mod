@@ -13,6 +13,8 @@
 	<<set _fall to (_en ? "Fall" : "摔倒")>>
 	<<set _mock to (_en ? "Street" : "路人")>>
 	<<set _combat to (_en ? "Combat" : "战斗")>>
+	<<set _fetishOn to (_en ? "Gain glasses fetish" : "获得眼镜控")>>
+	<<set _fetishOff to (_en ? "Lose glasses fetish" : "失去眼镜控")>>
 	<div class="settingsGrid">
 		<div class="settingsHeader options"><span class="gold"><<print _title>></span></div>
 		<div class="settingsToggleItem">
@@ -58,6 +60,12 @@
 				<<button _fall>><<run window.myopiaMod.debugFall()>><</button>>
 				<<button _mock>><<run window.myopiaMod.debugMock()>><</button>>
 				<<button _combat>><<run window.myopiaMod.debugCombat()>><</button>>
+			</div>
+		</div>
+		<div class="settingsGrid">
+			<div class="settingsToggleItem">
+				<<button _fetishOn>><<run window.myopiaMod.debugFetish(true)>><</button>>
+				<<button _fetishOff>><<run window.myopiaMod.debugFetish(false)>><</button>>
 			</div>
 		</div>
 	<</if>>
@@ -153,14 +161,14 @@
 		<span class="red"><<if _en>>You aren't wearing glasses, so you can't use the spray.<<else>>你没有佩戴眼镜，无法使用喷雾。<</if>></span>
 	<<elseif MyopiaSpray.isApplied()>>
 		<br>
-		<<cosmeticsicon "sunscreen">><<link `_en ? "Wipe off the anti-fog spray" : "擦掉防雾喷雾"`>>
+		<<icon "hairspray.png">><<link `_en ? "Wipe off the anti-fog spray" : "擦掉防雾喷雾"`>>
 			<<set MyopiaSpray.autoApply to false>>
 			<<replace #myopiaSprayDescription>><<myopiaSprayDesc>><</replace>>
 			<<replace #myopiaSprayLinks>><<myopiaSprayLinks>><</replace>
 		<</link>> <<note `MyopiaSpray.usesLeft + (_en ? (" use" + (MyopiaSpray.usesLeft === 1 ? "" : "s") + " left") : " 次可用")`>>
 	<<elseif MyopiaSpray.usesLeft gt 0>>
 		<br>
-		<<cosmeticsicon "sunscreen">><<link `_en ? "Apply anti-fog spray" : "喷上防雾喷雾"`>>
+		<<icon "hairspray.png">><<link `_en ? "Apply anti-fog spray" : "喷上防雾喷雾"`>>
 			<<run MyopiaSpray.apply()>>
 			<<replace #myopiaSprayDescription>><<myopiaSprayDesc>><</replace>>
 			<<replace #myopiaSprayLinks>><<myopiaSprayLinks>><</replace>
